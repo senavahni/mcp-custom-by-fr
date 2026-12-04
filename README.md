@@ -3,9 +3,9 @@
 Server **Model Context Protocol** (Python 3.11) yang menghubungkan **LLM Gateway** (`llm-genai`) dan
 **Marketing Dashboard** (`marketingdashboardjtp`) menjadi agentic AI yang hemat token.
 
-- Dokumen produk & desain: [documentation/](documentation/README.md) (PRD, arsitektur, MCP_SPEC, DATABASE, 27 task).
-- Status: **TASK-01 – TASK-10 selesai** (fondasi, server MCP, token-efficiency layer, klien Gateway,
-  job queue, kontrak Dashboard, tool `pm_*`, agent runtime). Lihat [CHANGELOG.md](CHANGELOG.md).
+- [Dokumentasi](documentation/README.md) mencakup PRD, MVC, SRS, kontrak MCP, TASKS, dan ADR.
+- Status implementasi dan verifikasi ada di [TASKS](documentation/TASKS.md) dan [changelog](CHANGELOG.md).
+- Arah pemisahan Dashboard, MCP, dan Gateway ada di [rencana migrasi](documentation/planning/MIGRATION.md).
 
 ## Prasyarat
 

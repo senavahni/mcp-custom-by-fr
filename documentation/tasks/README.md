@@ -1,5 +1,7 @@
 # Daftar Task — MCP Marketing
 
+Lihat [TASKS](../TASKS.md) untuk status dan backlog migrasi, serta [pemetaan ADR](../adr/README.md#pemetaan-ke-task) untuk keputusan terkait.
+
 Setiap task memiliki: tujuan, spesifikasi, checklist implementasi, pengujian, **Acceptance Criteria**, dan **Definition of Done**. DoD global berlaku tambahan untuk semua task ([README §5](../README.md#5-definition-of-done-global-berlaku-untuk-semua-task)).
 
 | # | Task | Milestone | Prioritas | Estimasi | Dependensi |

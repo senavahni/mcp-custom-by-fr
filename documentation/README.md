@@ -1,7 +1,18 @@
-# MCP Marketing (Project 2) — Index Dokumen, Urutan Kerja & Keputusan Teknis
+# Dokumentasi MCP Marketing
 
-> Pintu masuk dokumentasi **Custom MCP Server** yang menghubungkan **LLM Gateway** (`llm-genai`) dan **Marketing Dashboard JTP** (`marketingdashboardjtp`).
-> Versi dokumen: **1.0** · Tanggal: 30 Oktober 2026 · Status: Draft — menunggu review.
+MCP Marketing saat ini terintegrasi dengan Marketing Dashboard dan LLM Gateway. Target migrasi adalah membuat ketiganya bisa dikembangkan, diuji, dan dirilis secara independen melalui kontrak berversi.
+
+| Mulai dari | Isi |
+|---|---|
+| [PRD](PRD.md) | Tujuan produk, pengguna, dan cakupan |
+| [MVC](MVC.md) dan [Arsitektur](ARCHITECTURE.md) | Tanggung jawab lapisan dan alur runtime |
+| [SRS](SRS.md), [MCP Spec](MCP_SPEC.md), dan [Database](DATABASE.md) | Persyaratan teruji, kontrak, dan penyimpanan |
+| [TASKS](TASKS.md) dan [Rencana migrasi](planning/MIGRATION.md) | Status pekerjaan dan tahapan pemisahan |
+| [ADR](adr/README.md) | Keputusan per fitur dan modul |
+| [Panduan tool](dev-guide-tools.md), [Agent](agents.md), dan [Operasional](operations.md) | Cara menambah kemampuan dan menjalankan layanan |
+| [Roadmap v1.0.0](v1.0.0/README.md) | Draf pengembangan produk lintas repo |
+
+Bagian di bawah merekam baseline desain dan estimasi awal. Gunakan TASKS dan ADR untuk status dan keputusan migrasi.
 
 ---
 
@@ -137,4 +148,4 @@ Kolom "Default" dipakai di semua dokumen sampai ada konfirmasi lain.
 |---|---|
 | LLM Gateway | Berjalan, profil `remote-only` (30 Okt 2026) — route `fast`/`smart` ke provider remote |
 | Dashboard Modul 1 | Backend & frontend selesai; Mock MCP (M1_TASK_009) belum dibuat → MCP Marketing ini menggantikannya |
-| MCP Marketing | Dokumen v1.0 (ini); implementasi belum dimulai |
+| MCP Marketing | Implementasi dan integrasi Dashboard sudah berjalan. Lihat [TASKS](TASKS.md) untuk backlog dan verifikasi yang masih terbuka. |

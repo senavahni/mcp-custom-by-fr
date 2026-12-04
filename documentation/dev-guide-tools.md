@@ -1,5 +1,15 @@
 # Panduan Developer — Membuat Tool yang Hemat Token
 
+## Pilih jalur ekstensi
+
+| Kebutuhan | Lokasi |
+|---|---|
+| Instruksi kerja yang dipakai Codex saat membuka repo | `.codex/skills/<nama>/SKILL.md`. Lihat [contoh Graphify](../.codex/skills/graphify/SKILL.md). |
+| Peran, prompt, dan batas agent Dashboard | Admin Console atau profil bawaan. Ikuti [panduan agent](agents.md). |
+| Operasi yang bisa dipanggil klien MCP atau agent | Handler Python di `mcp_marketing/tools/`, skema Pydantic dan dekorator `@tool`, lalu daftarkan modul di loader. |
+
+Untuk tool yang menyentuh data project, validasi scope resource dari konteks klien atau run. Berikan toolset hanya pada klien dan profil yang memerlukannya. Uji discovery dan panggilan dengan key yang diizinkan serta key yang di luar scope.
+
 Semua tool lewat **pipeline yang sama** (klien MCP maupun agent runtime), sehingga kompaksi, cache,
 budget, dan audit otomatis. Tugas developer: input/output schema yang jelas dan data besar sebagai handle.
 

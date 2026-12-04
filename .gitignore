@@ -38,3 +38,9 @@ graphify-out/
 # ekstraksi PDF buku (MCP-V1-11) output
 pdf-out/*
 pdf-out/
+
+# Codex local configuration
+.codex/
+
+# Graphify generated data (jika ada)
+.graphify/

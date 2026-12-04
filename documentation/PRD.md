@@ -5,7 +5,7 @@
 |---|---|
 | Versi | 1.0 |
 | Status | Draft — menunggu review |
-| Dokumen terkait | [README](README.md) · [Architecture](ARCHITECTURE.md) · [MCP Spec](MCP_SPEC.md) · [Use Cases](USE_CASES.md) · [Database](DATABASE.md) |
+| Dokumen terkait | [Indeks](README.md) · [MVC](MVC.md) · [SRS](SRS.md) · [TASKS](TASKS.md) · [ADR](adr/README.md) |
 | Proyek terkait | `llm-genai` (LLM Gateway) · `marketingdashboardjtp` (Dashboard, Modul 1) |
 
 ---
@@ -17,6 +17,8 @@ Dashboard Marketing JTP (Modul 1) sudah memiliki ruang kerja ala Notion dengan A
 Yang belum ada adalah lapisan **tools** yang membuat agent produktif untuk pekerjaan marketing (riset sosial media, tren, kompetitor, menyusun strategi, mengelola task) **tanpa membuang token** — misalnya dengan memasukkan ribuan tweet mentah ke prompt.
 
 ### 2. Visi
+
+**Arah pengembangan.** MCP memiliki runtime agent, tool, job, dan knowledge base sendiri. Marketing Dashboard dan LLM Gateway tetap terintegrasi melalui kontrak berversi. Keberhasilan migrasi diukur melalui smoke test standalone dan regresi alur Dashboard yang sudah dipakai. Lihat [rencana migrasi](planning/MIGRATION.md).
 
 > Agent marketing yang bekerja seperti analis berpengalaman: mengumpulkan data sendiri, mengolahnya dengan kode, dan hanya "berpikir" (memakai LLM) pada bagian yang memang butuh penalaran — lalu menuliskan hasilnya langsung ke Dashboard sebagai dokumen dan task.
 
