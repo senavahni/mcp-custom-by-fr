@@ -176,6 +176,8 @@ class SocialSettings(_Group):
     threads_access_token: SecretStr | None = None
     threads_user_id: str | None = None
     threads_api_base_url: str = "https://graph.threads.net/v1.0"
+    # TASK-25: strict = handle penulis di-hash di hasil tool/laporan/LLM; handle asli hanya di DB
+    social_privacy_mode: Literal["off", "strict"] = "off"
 
     @field_validator("x_bearer_token", "threads_access_token", mode="before")
     @classmethod

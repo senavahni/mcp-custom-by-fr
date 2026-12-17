@@ -56,7 +56,7 @@ class EntitiesOut(BaseModel):
     cache_ttl_s=3_600,
 )
 async def db_entities(inp: EntitiesIn, ctx: ToolContext) -> EntitiesOut:
-    return EntitiesOut(entities=reg.describe())
+    return EntitiesOut(entities=reg.describe(privacy_mode=ctx.settings.social.social_privacy_mode))
 
 
 # ------------------------------------------------------------------ db_query / db_get
@@ -86,7 +86,7 @@ class QueryIn(ReadInput):
     cache_ttl_s=30,
 )
 async def db_query(inp: QueryIn, ctx: ToolContext) -> Envelope:
-    spec = reg.entity(inp.entity)
+    spec = reg.entity_for(inp.entity, privacy_mode=ctx.settings.social.social_privacy_mode)
     scope = await workspace_scope(ctx)
     try:
         async with ctx.services.db.session() as session:
@@ -155,7 +155,7 @@ class GetOut(BaseModel):
     cache_ttl_s=30,
 )
 async def db_get(inp: GetIn, ctx: ToolContext) -> GetOut:
-    spec = reg.entity(inp.entity)
+    spec = reg.entity_for(inp.entity, privacy_mode=ctx.settings.social.social_privacy_mode)
     scope = await workspace_scope(ctx)
     async with ctx.services.db.session() as session:
         row = await q.get_one(session, spec, scope, inp.id, inp.fields)

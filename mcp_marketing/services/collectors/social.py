@@ -20,6 +20,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from mcp_marketing.models.social import JobPost, SocialPost
 from mcp_marketing.services.results.result_store import Owner
+from mcp_marketing.utils.privacy import pseudonymize_authors
 from mcp_marketing.utils.text import truncate
 from mcp_marketing.worker.handlers.base import JobCtx, JobResult
 
@@ -241,7 +242,10 @@ async def build_result(
     )
     async with job.services.db.session() as session:
         rows = [dict(r._mapping) for r in (await session.execute(sql, {"job": job.job_id})).all()]
-    stats = compute_stats(rows, job.services.settings.timezone)
+    settings = job.services.settings
+    if settings.social.social_privacy_mode == "strict":
+        rows = pseudonymize_authors(rows, settings.mcp_key_pepper.get_secret_value())
+    stats = compute_stats(rows, settings.timezone)
     stats.update(provider=provider, cost={"external_units": external_units, "usd": round(usd, 4)})
     if notes:
         stats["notes"] = notes

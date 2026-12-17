@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
@@ -414,7 +414,28 @@ def entity(name: str) -> EntitySpec:
     return spec
 
 
-def describe() -> list[dict[str, Any]]:
+# TASK-25 SOCIAL_PRIVACY_MODE=strict: kolom identitas penulis tidak bisa dibaca lewat tool db_*
+PRIVATE_FIELDS: dict[str, frozenset[str]] = {"social_posts": frozenset({"author_handle"})}
+
+
+def without_private(spec: EntitySpec) -> EntitySpec:
+    hidden = PRIVATE_FIELDS.get(spec.name, frozenset())
+    if not hidden:
+        return spec
+    return replace(
+        spec,
+        fields={k: v for k, v in spec.fields.items() if k not in hidden},
+        default_fields=tuple(f for f in spec.default_fields if f not in hidden),
+        searchable=tuple(f for f in spec.searchable if f not in hidden),
+    )
+
+
+def entity_for(name: str, *, privacy_mode: str = "off") -> EntitySpec:
+    spec = entity(name)
+    return without_private(spec) if privacy_mode == "strict" else spec
+
+
+def describe(*, privacy_mode: str = "off") -> list[dict[str, Any]]:
     """Ringkasan whitelist untuk `db_entities` (hemat token: `nama:tipe`)."""
     return [
         {
@@ -424,5 +445,5 @@ def describe() -> list[dict[str, Any]]:
             "fields": [f"{k}:{v}" for k, v in s.fields.items()],
             **({"write_via": s.redirect_write} if s.redirect_write else {}),
         }
-        for s in ENTITIES.values()
+        for s in (entity_for(n, privacy_mode=privacy_mode) for n in ENTITIES)
     ]

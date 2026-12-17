@@ -212,6 +212,7 @@ TOOL_LLM_TOKENS_DEEP=60000
 AUDIT_RETENTION_DAYS=180
 RAW_RETENTION_DAYS=14
 SOCIAL_RETENTION_DAYS=180
+SOCIAL_PRIVACY_MODE=off          # strict: handle penulis disamarkan di output tool
 
 # ---------- Worker ----------
 WORKER_CONCURRENCY=2

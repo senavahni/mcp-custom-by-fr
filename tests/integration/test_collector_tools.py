@@ -16,6 +16,7 @@ from pydantic import SecretStr
 from sqlalchemy import func, select
 
 from mcp_marketing.models import Job
+from mcp_marketing.models.social import SocialPost
 from mcp_marketing.server.app import build_asgi_app
 from mcp_marketing.server.auth import ClientIdentity
 from mcp_marketing.server.pipeline import ToolPipeline
@@ -221,6 +222,31 @@ async def test_x_search_x_api_counts_external_units(env: Env) -> None:
         },
     )
     assert over.error_code == "BUDGET_EXCEEDED"
+
+
+async def test_x_search_strict_privacy_hides_author(env: Env) -> None:
+    env.use_settings(x_bearer_token=SecretStr("tkn"), social_privacy_mode="strict")
+    env.use_http(_x_api_handler)
+    today = date.today()
+    out = (
+        await env.call(
+            "x_search",
+            {
+                "keywords": ["kopi"],
+                "since": (today - timedelta(days=1)).isoformat(),
+                "until": today.isoformat(),
+                "lang": None,
+                "max_items": 50,
+                "wait_s": 20,
+            },
+        )
+    ).structured
+    authors = {row[1] for row in out["items"]["rows"]}
+    assert len(authors) == 1 and next(iter(authors)).startswith("u_")
+    assert "kopi" not in authors
+    async with env.services.db.session() as s:
+        stored = set((await s.scalars(select(SocialPost.author_handle))).all())
+    assert stored == {"kopi"}  # handle asli hanya di DB
 
 
 # ------------------------------------------------------------------ TASK-16
