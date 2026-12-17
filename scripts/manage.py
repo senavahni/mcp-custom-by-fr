@@ -7,7 +7,7 @@ python scripts/manage.py create-client --name claude-desktop --toolsets toolbox,
 python scripts/manage.py list-clients
 python scripts/manage.py usage-report --month 2026-11 > laporan.md
 python scripts/manage.py revoke-client <id|name>
-python scripts/manage.py rotate-client <id|name>
+python scripts/manage.py rotate-client <id|name> [--overlap-hours 24]
 python scripts/manage.py job-retry <job_id>
 python scripts/manage.py profile-add riset-x --sites x.com,threads.net
 python scripts/manage.py profile-open riset-x --site x.com      # login manual
@@ -209,9 +209,15 @@ def cmd_rotate_client(args: argparse.Namespace) -> int:
     from mcp_marketing.services.clients import rotate_client
 
     pepper = get_settings().mcp_key_pepper.get_secret_value()
-    created = asyncio.run(_with_db(lambda s: rotate_client(s, args.client, pepper=pepper)))
+    created = asyncio.run(
+        _with_db(
+            lambda s: rotate_client(s, args.client, pepper=pepper, overlap_hours=args.overlap_hours)
+        )
+    )
     print(f"Key klien {created.client.name} dirotasi. API KEY baru (tampil SEKALI):")
     print(created.key)
+    if created.client.prev_key_expires_at is not None:
+        print(f"Key lama tetap berlaku sampai {created.client.prev_key_expires_at.isoformat()}")
     return 0
 
 
@@ -715,6 +721,13 @@ def main(argv: list[str] | None = None) -> int:
     for name, fn in (("revoke-client", cmd_revoke_client), ("rotate-client", cmd_rotate_client)):
         p = sub.add_parser(name)
         p.add_argument("client", help="id atau nama klien")
+        if name == "rotate-client":
+            p.add_argument(
+                "--overlap-hours",
+                type=int,
+                default=0,
+                help="key lama tetap berlaku N jam (mis. 24) supaya klien sempat mengganti",
+            )
         p.set_defaults(fn=fn)
 
     p = sub.add_parser("job-retry")

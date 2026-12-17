@@ -10,7 +10,7 @@ Operator MCP membuat key per aplikasi dengan toolset seminimal mungkin:
 scripts\conda-run.bat python scripts\manage.py create-client --name <aplikasi> --toolsets toolbox,job
 ```
 
-Key tampil sekali. Simpan sebagai secret di aplikasi, jangan di repo. Rotasi dengan `manage.py rotate-client <nama>`; key lama langsung tidak berlaku. Pencabutan (`revoke-client`) efektif dalam ≤ 60 detik.
+Key tampil sekali. Simpan sebagai secret di aplikasi, jangan di repo. Rotasi dengan `manage.py rotate-client <nama>`; key lama langsung tidak berlaku. Tambahkan `--overlap-hours 24` supaya key lama tetap diterima 24 jam selagi aplikasi mengganti key (maksimal 168 jam). Pencabutan (`revoke-client`) efektif dalam ≤ 60 detik.
 
 | Toolset | Isi | Tersedia pada |
 |---|---|---|

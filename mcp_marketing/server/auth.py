@@ -12,7 +12,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 
-from sqlalchemy import select, update
+from sqlalchemy import or_, select, update
 
 from mcp_marketing.core.config import Settings
 from mcp_marketing.core.database import Database
@@ -59,6 +59,17 @@ class ClientIdentity:
 
     def can_use(self, toolset: str, *, admin_only: bool = False) -> bool:
         return toolset in self.toolsets and (self.is_admin or not admin_only)
+
+
+def _stored_hash(row: ApiClient, prefix: str) -> str | None:
+    """Hash untuk prefix ini: key aktif, atau key lama selama masa tumpang rotasi."""
+    if row.key_prefix == prefix:
+        return row.key_hash
+    if row.prev_key_prefix == prefix and row.prev_key_hash is not None:
+        expires = row.prev_key_expires_at
+        if expires is not None and expires > now():
+            return row.prev_key_hash
+    return None
 
 
 @dataclass
@@ -110,8 +121,11 @@ class Authenticator:
         row = await self._lookup(prefix)
         if row is None or row.kind == "system":
             return None
+        stored = _stored_hash(row, prefix)
+        if stored is None:
+            return None
         expected = crypto.hash_client_key(self.settings.mcp_key_pepper.get_secret_value(), token)
-        if not crypto.constant_time_eq(expected, row.key_hash.strip()):
+        if not crypto.constant_time_eq(expected, stored.strip()):
             return None
         if row.status != "active" or (row.expires_at is not None and row.expires_at <= now()):
             return None
@@ -146,7 +160,11 @@ class Authenticator:
         row = None
         if self.db is not None:
             async with self.db.session() as session:
-                row = await session.scalar(select(ApiClient).where(ApiClient.key_prefix == prefix))
+                row = await session.scalar(
+                    select(ApiClient).where(
+                        or_(ApiClient.key_prefix == prefix, ApiClient.prev_key_prefix == prefix)
+                    )
+                )
                 if row is not None:
                     session.expunge(row)
         if len(self._cache) >= CACHE_MAX_ENTRIES:

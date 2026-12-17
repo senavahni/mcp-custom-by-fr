@@ -27,6 +27,10 @@ class ApiClient(Base):
     rpm_limit: Mapped[int] = mapped_column(server_default="120")
     status: Mapped[str] = mapped_column(String(16), server_default="active")
     expires_at: Mapped[datetime | None]
+    # key lama selama masa tumpang rotasi (migrasi 0010)
+    prev_key_prefix: Mapped[str | None] = mapped_column(String(8), unique=True)
+    prev_key_hash: Mapped[str | None] = mapped_column(String(64))
+    prev_key_expires_at: Mapped[datetime | None]
     last_used_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = ts_default()
     updated_at: Mapped[datetime] = ts_default()

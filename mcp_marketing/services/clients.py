@@ -7,10 +7,10 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select, update
+from sqlalchemy import or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mcp_marketing.core.errors import Conflict, NotFound, ValidationFailed
@@ -22,6 +22,7 @@ SYSTEM_DASHBOARD = "dashboard"
 SYSTEM_KEY_PREFIX = "sysdash0"
 # klien sistem diautentikasi via MCP_SERVER_API_KEY; hash ini tidak bisa dicocokkan key mana pun
 SYSTEM_KEY_HASH = "0" * 64
+MAX_OVERLAP_HOURS = 168
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,9 @@ def client_summary(c: ApiClient) -> dict[str, Any]:
         "workspace_id": str(c.workspace_id) if c.workspace_id else None,
         "dashboard_agent_id": str(c.dashboard_agent_id) if c.dashboard_agent_id else None,
         "expires_at": c.expires_at.isoformat() if c.expires_at else None,
+        "prev_key_expires_at": (
+            c.prev_key_expires_at.isoformat() if c.prev_key_expires_at else None
+        ),
         "last_used_at": c.last_used_at.isoformat() if c.last_used_at else None,
     }
 
@@ -51,7 +55,11 @@ def client_summary(c: ApiClient) -> dict[str, Any]:
 async def _unique_prefix(session: AsyncSession) -> tuple[str, str]:
     for _ in range(5):
         key, prefix = crypto.generate_client_key()
-        exists = await session.scalar(select(ApiClient.id).where(ApiClient.key_prefix == prefix))
+        exists = await session.scalar(
+            select(ApiClient.id).where(
+                or_(ApiClient.key_prefix == prefix, ApiClient.prev_key_prefix == prefix)
+            )
+        )
         if exists is None:
             return key, prefix
     raise Conflict("Gagal membuat prefix key unik, coba lagi")
@@ -114,17 +122,36 @@ async def revoke_client(session: AsyncSession, ident: str) -> ApiClient:
     await session.execute(
         update(ApiClient)
         .where(ApiClient.id == client.id)
-        .values(status="revoked", updated_at=now())
+        .values(
+            status="revoked",
+            prev_key_prefix=None,
+            prev_key_hash=None,
+            prev_key_expires_at=None,
+            updated_at=now(),
+        )
     )
     await session.refresh(client)
     return client
 
 
-async def rotate_client(session: AsyncSession, ident: str, *, pepper: str) -> CreatedClient:
+async def rotate_client(
+    session: AsyncSession, ident: str, *, pepper: str, overlap_hours: int = 0
+) -> CreatedClient:
+    """Ganti key klien. overlap_hours > 0: key lama tetap diterima sampai masa tumpang habis."""
+    if not 0 <= overlap_hours <= MAX_OVERLAP_HOURS:
+        raise ValidationFailed(f"overlap_hours harus 0..{MAX_OVERLAP_HOURS}")
     client = await _get(session, ident)
     if client.kind == "system":
         raise ValidationFailed("Klien sistem tidak memakai key mcpk_ (pakai MCP_SERVER_API_KEY)")
     key, prefix = await _unique_prefix(session)
+    if overlap_hours and client.status == "active":
+        client.prev_key_prefix = client.key_prefix
+        client.prev_key_hash = client.key_hash
+        client.prev_key_expires_at = now() + timedelta(hours=overlap_hours)
+    else:
+        client.prev_key_prefix = None
+        client.prev_key_hash = None
+        client.prev_key_expires_at = None
     client.key_prefix = prefix
     client.key_hash = crypto.hash_client_key(pepper, key)
     client.status = "active"

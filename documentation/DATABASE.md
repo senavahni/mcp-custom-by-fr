@@ -89,6 +89,10 @@ CREATE TABLE mcp.api_clients (
   rpm_limit           integer      NOT NULL DEFAULT 120,
   status              varchar(16)  NOT NULL DEFAULT 'active' CHECK (status IN ('active','revoked')),
   expires_at          timestamptz,
+  -- 0010: key lama selama masa tumpang rotasi (rotate-client --overlap-hours); revoke menghapusnya
+  prev_key_prefix     varchar(8)   UNIQUE,
+  prev_key_hash       char(64),
+  prev_key_expires_at timestamptz,
   last_used_at        timestamptz,
   created_at          timestamptz  NOT NULL DEFAULT now(),
   updated_at          timestamptz  NOT NULL DEFAULT now()

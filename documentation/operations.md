@@ -124,7 +124,7 @@ Data yang sama tersedia lewat endpoint admin (key `is_admin`, di mode standalone
 
 | Secret | Langkah |
 |---|---|
-| Key klien | `manage.py rotate-client <nama>`, kirim key baru ke pemilik aplikasi. Key lama langsung tidak berlaku. |
+| Key klien | `manage.py rotate-client <nama> --overlap-hours 24`, kirim key baru ke pemilik aplikasi. Key lama berlaku sampai masa tumpang habis; tanpa `--overlap-hours` key lama langsung tidak berlaku. Revoke mengakhiri masa tumpang. |
 | `MCP_WEBHOOK_SECRET` | 1) Di Dashboard isi `MCP_WEBHOOK_SECRET_PREVIOUS` dengan nilai lama dan `MCP_WEBHOOK_SECRET` dengan nilai baru, lalu restart Dashboard. 2) Ganti nilai di `.env` MCP dan restart server. Event outbox ditandatangani saat dikirim, jadi event tertunda otomatis memakai secret baru. 3) Setelah `mcp_outbox_pending` 0 dan tidak ada `401`, hapus `_PREVIOUS` di Dashboard. Butuh dukungan `_PREVIOUS` di Dashboard (lihat [catatan Dashboard](handoff/marketingdashboardjtp.md)). |
 | `MCP_SERVER_API_KEY`, `MCP_SERVICE_TOKEN` | Ganti di `.env` MCP dan Dashboard pada jendela pemeliharaan yang sama, lalu restart keduanya. Belum ada masa tumpang. |
 | `LLM_GATEWAY_API_KEY` | Buat key baru di Gateway, ganti `.env` MCP, restart server dan worker, lalu cabut key lama di Gateway. Key per agen: `manage.py gateway-keys`. |
