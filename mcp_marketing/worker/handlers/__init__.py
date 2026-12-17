@@ -5,6 +5,7 @@ from mcp_marketing.worker.handlers.kb import KbIngestHandler, KbSyncDashboardHan
 from mcp_marketing.worker.handlers.knowledge import KnAssetIngestHandler
 from mcp_marketing.worker.handlers.maintenance import (
     CacheCleanupHandler,
+    OpsWatchHandler,
     RetentionHandler,
     UsageRollupHandler,
 )
@@ -33,6 +34,7 @@ def default_registry(*, standalone: bool = False) -> HandlerRegistry:
         CacheCleanupHandler(),
         RetentionHandler(),
         UsageRollupHandler(),
+        OpsWatchHandler(),
     )
     if standalone:
         for maintenance_handler in maintenance:

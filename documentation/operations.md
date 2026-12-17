@@ -64,7 +64,7 @@ aktif setelah restart).
 | Paralel | `WORKER_CONCURRENCY` slot; aman menjalankan > 1 worker (`SKIP LOCKED`) |
 | Metrik | `http://127.0.0.1:4101/metrics` (`WORKER_METRICS_PORT`; worker kedua di host yang sama: set `0` atau port lain) |
 | Job macet | heartbeat 10 s; reaper mengembalikan job `running` tanpa heartbeat > 60 s ke `queued` (atau `failed WORKER_LOST` bila percobaan habis) |
-| Jadwal bawaan | `cache_cleanup` tiap jam, `retention` 02:15, `usage_rollup` tiap 10 menit (zona `TIMEZONE`) |
+| Jadwal bawaan | `cache_cleanup` tiap jam, `retention` 02:15, `usage_rollup` tiap 10 menit, `ops_watch` tiap 15 menit (zona `TIMEZONE`) |
 | Job gagal | `SELECT id, kind, error FROM mcp.jobs WHERE status = 'failed' ORDER BY finished_at DESC LIMIT 20;` |
 | Retry manual | `scripts\conda-run.bat python scripts\manage.py job-retry j_xxxxxxxxxx` |
 
@@ -120,3 +120,15 @@ Angka laporan berasal dari `mcp.usage_daily` yang diisi job `usage_rollup` tiap 
 | `LLM_GATEWAY_API_KEY` | Buat key baru di Gateway, ganti `.env` MCP, restart server dan worker, lalu cabut key lama di Gateway. Key per agen: `manage.py gateway-keys`. |
 
 Lihat juga [deployment](deployment.md) dan [integrasi klien](client-integration.md).
+
+### Warning operasional
+
+Job `ops_watch` (tiap 15 menit) dan pipeline menulis log `warning` dengan nama event tetap. Cari nama event ini di `logs\mcp-*.log` atau pasang alert di pengumpul log.
+
+| Event | Kondisi |
+|---|---|
+| `ops.outbox_backlog` | Lebih dari 50 event outbox `pending` |
+| `ops.cache_miss_high` | Tool ber-cache dengan miss rate > 80% dalam 1 jam (minimal 20 panggilan) |
+| `ops.job_failing` | 3 job atau lebih dari satu `kind` gagal dalam 1 jam |
+| `ops.gateway_degraded` | `GET /v1/models` ke Gateway gagal atau lewat 3 s |
+| `tool.output_hard_truncated` | Output tool melewati batas keras `TOOL_OUTPUT_HARD_TOKENS` dan dipotong |

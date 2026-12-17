@@ -23,6 +23,7 @@ DEFAULT_SCHEDULES: tuple[dict[str, Any], ...] = (
     {"name": "cache_cleanup", "cron": "0 * * * *", "job_kind": "cache_cleanup"},
     {"name": "retention", "cron": "15 2 * * *", "job_kind": "retention"},
     {"name": "usage_rollup", "cron": "*/10 * * * *", "job_kind": "usage_rollup"},
+    {"name": "ops_watch", "cron": "*/15 * * * *", "job_kind": "ops_watch"},
 )
 
 

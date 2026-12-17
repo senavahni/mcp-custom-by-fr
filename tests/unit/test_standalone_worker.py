@@ -1,6 +1,6 @@
 from mcp_marketing.worker.handlers import default_registry
 
-MAINTENANCE = {"cache_cleanup", "retention", "usage_rollup"}
+MAINTENANCE = {"cache_cleanup", "ops_watch", "retention", "usage_rollup"}
 
 
 def test_standalone_registry_only_runs_maintenance() -> None:

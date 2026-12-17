@@ -311,6 +311,13 @@ class ToolPipeline:
                 drop_first=spec.drop_first,
             )
             out, after = result.output, result.tokens_after
+            if "hard" in result.steps:
+                log.warning(
+                    "tool.output_hard_truncated",
+                    tool=spec.name,
+                    tokens_before=before,
+                    tokens_after=after,
+                )
         else:
             after = before
         if ctx.baseline_tokens is None:

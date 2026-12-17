@@ -111,7 +111,7 @@ async def test_seed_idempotent(clean_db: Database) -> None:
         "agent_profiles_upgraded": 0,
         "browser_profiles": 1,
         "clients": 1,
-        "schedules": 3,
+        "schedules": 4,
         "templates": 8,
     }
     assert second == {
@@ -124,7 +124,7 @@ async def test_seed_idempotent(clean_db: Database) -> None:
     }
     async with clean_db.session() as s:
         assert await s.scalar(select(func.count()).select_from(AgentProfile)) == 6
-        assert await s.scalar(select(func.count()).select_from(Schedule)) == 3
+        assert await s.scalar(select(func.count()).select_from(Schedule)) == 4
         dash = await s.scalar(select(ApiClient).where(ApiClient.name == "dashboard"))
         assert dash is not None and dash.kind == "system" and dash.toolsets == ["pm"]
 

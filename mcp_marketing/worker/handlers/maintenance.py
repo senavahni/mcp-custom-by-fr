@@ -1,4 +1,4 @@
-"""Job pemeliharaan terjadwal: cache_cleanup, retention, usage_rollup (DATABASE §6)."""
+"""Job pemeliharaan terjadwal: cache_cleanup, retention, usage_rollup, ops_watch (DATABASE §6)."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from typing import Any
 from sqlalchemy import text
 
 from mcp_marketing.schemas.common import JobEstimate
+from mcp_marketing.services.ops_watch import collect_warnings
 from mcp_marketing.utils.time import now
 from mcp_marketing.worker.handlers.base import JobCtx, JobResult
 
@@ -147,6 +148,24 @@ class UsageRollupHandler:
                 },
             )
         return JobResult({"summary": "rollup usage_daily selesai"})
+
+
+class OpsWatchHandler:
+    """Periksa backlog outbox, cache miss, job gagal berulang, dan Gateway; tulis warning."""
+
+    kind = "ops_watch"
+
+    async def estimate(self, params: dict[str, Any]) -> JobEstimate:
+        return JobEstimate(seconds=5)
+
+    async def run(self, job: JobCtx) -> JobResult:
+        warnings = await collect_warnings(job.services)
+        return JobResult(
+            {
+                "summary": f"{len(warnings)} warning operasional",
+                "warnings": [{"event": w.event, **w.detail} for w in warnings],
+            }
+        )
 
 
 def _days_ago(days: int) -> datetime:

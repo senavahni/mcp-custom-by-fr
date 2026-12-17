@@ -28,7 +28,7 @@ scripts\conda-run.bat python scripts\manage.py db-check
 5. Klien produksi dibuat dengan toolset minimum (`manage.py create-client`). Key tampil sekali; simpan di secret manager klien.
 6. Mode terintegrasi: `pytest -m contract` lulus terhadap build Dashboard yang akan dirilis (lihat [laporan kontrak](contract-report.md)).
 7. Gateway: key project `mcp-marketing` aktif dan kuota harian disetel (`scripts\conda-run.bat python scripts\smoke_gateway.py`).
-8. Jadwal `retention` dan `usage_rollup` ada di `mcp.schedules` (dibuat `seed`).
+8. Jadwal `cache_cleanup`, `retention`, `usage_rollup`, dan `ops_watch` ada di `mcp.schedules` (dibuat `seed`; instalasi lama jalankan `seed` lagi untuk menambah `ops_watch`).
 
 ## Autostart dengan Task Scheduler
 
