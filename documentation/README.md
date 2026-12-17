@@ -10,6 +10,7 @@ MCP Marketing saat ini terintegrasi dengan Marketing Dashboard dan LLM Gateway. 
 | [TASKS](TASKS.md) dan [Rencana migrasi](planning/MIGRATION.md) | Status pekerjaan dan tahapan pemisahan |
 | [ADR](adr/README.md) | Keputusan per fitur dan modul |
 | [Panduan tool](dev-guide-tools.md), [Agent](agents.md), dan [Operasional](operations.md) | Cara menambah kemampuan dan menjalankan layanan |
+| [Deployment](deployment.md) dan [Integrasi klien](client-integration.md) | Mode terintegrasi/standalone, go-live, dan cara aplikasi lain terhubung |
 | [Roadmap v1.0.0](v1.0.0/README.md) | Draf pengembangan produk lintas repo |
 
 Bagian di bawah merekam baseline desain dan estimasi awal. Gunakan TASKS dan ADR untuk status dan keputusan migrasi.

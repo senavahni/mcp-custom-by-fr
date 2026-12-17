@@ -62,3 +62,43 @@ FROM mcp.webhook_outbox WHERE status IN ('pending', 'failed') ORDER BY run_id, s
 Event dikirim berurutan per run. `401` = secret/jam salah (cek `MCP_WEBHOOK_SECRET`), `409 RUN_NOT_ACTIVE`
 = seluruh event pending run tersebut dibuang dan agent berhenti, `429/5xx` = retry backoff hingga
 `WEBHOOK_MAX_RETRY_MINUTES`.
+
+## Monitoring
+
+| Sinyal | Sumber | Ambang perhatian |
+|---|---|---|
+| Kesiapan | `python scripts\healthcheck.py` (exit 0/1) atau `GET /health/ready` | Bukan 200 |
+| Error tool | `mcp_tool_calls_total{status!="ok"}` | Rasio error naik tajam |
+| Latensi tool | `mcp_tool_latency_seconds` (histogram) | p95 > 5 s untuk tool baca |
+| Token LLM | `mcp_llm_tokens_total{purpose,kind}` | Lonjakan dibanding hari biasa |
+| Webhook | `mcp_webhook_sent_total{status}`, `mcp_webhook_latency_seconds`, `mcp_outbox_pending` | Outbox pending > 50 |
+| Run agen | `mcp_runs_total{trigger,status}` | Banyak `failed`/`timeout` |
+| Job | Tabel `mcp.jobs` (worker tidak membuka endpoint metrik) | Job `failed` berulang, `queued` menumpuk |
+
+Contoh PromQL:
+
+```promql
+sum(rate(mcp_tool_calls_total{status!="ok"}[5m])) / sum(rate(mcp_tool_calls_total[5m]))
+histogram_quantile(0.95, sum by (le, tool) (rate(mcp_tool_latency_seconds_bucket[5m])))
+sum by (purpose) (increase(mcp_llm_tokens_total[1d]))
+max(mcp_outbox_pending)
+```
+
+Laporan bulanan per tool (panggilan, error, cache hit, token, biaya, penghematan terhadap baseline):
+
+```bat
+scripts\conda-run.bat python scripts\manage.py usage-report --month 2026-11 > laporan-2026-11.md
+```
+
+Angka laporan berasal dari `mcp.usage_daily` yang diisi job `usage_rollup` tiap 10 menit.
+
+## Rotasi secret
+
+| Secret | Langkah |
+|---|---|
+| Key klien | `manage.py rotate-client <nama>`, kirim key baru ke pemilik aplikasi. Key lama langsung tidak berlaku. |
+| `MCP_WEBHOOK_SECRET` | 1) Di Dashboard isi `MCP_WEBHOOK_SECRET_PREVIOUS` dengan nilai lama dan `MCP_WEBHOOK_SECRET` dengan nilai baru, lalu restart Dashboard. 2) Ganti nilai di `.env` MCP dan restart server. Event outbox ditandatangani saat dikirim, jadi event tertunda otomatis memakai secret baru. 3) Setelah `mcp_outbox_pending` 0 dan tidak ada `401`, hapus `_PREVIOUS` di Dashboard. Butuh dukungan `_PREVIOUS` di Dashboard (lihat [catatan Dashboard](handoff/marketingdashboardjtp.md)). |
+| `MCP_SERVER_API_KEY`, `MCP_SERVICE_TOKEN` | Ganti di `.env` MCP dan Dashboard pada jendela pemeliharaan yang sama, lalu restart keduanya. Belum ada masa tumpang. |
+| `LLM_GATEWAY_API_KEY` | Buat key baru di Gateway, ganti `.env` MCP, restart server dan worker, lalu cabut key lama di Gateway. Key per agen: `manage.py gateway-keys`. |
+
+Lihat juga [deployment](deployment.md) dan [integrasi klien](client-integration.md).
