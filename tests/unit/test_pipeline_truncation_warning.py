@@ -5,41 +5,53 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any
 
-from structlog.testing import capture_logs
+import pytest
 
 from mcp_marketing.core.config import get_settings
+from mcp_marketing.server import pipeline as pipeline_mod
 from mcp_marketing.server.pipeline import ToolPipeline
 from mcp_marketing.server.registry import get_tool
 from mcp_marketing.tools import load_all
 
 
-def _pipeline() -> ToolPipeline:
-    services: Any = SimpleNamespace(settings=get_settings())
-    return ToolPipeline(services)
+class RecordingLog:
+    """Pengganti logger modul; capture_logs structlog tidak andal bila logger sudah di-cache."""
+
+    def __init__(self) -> None:
+        self.warnings: list[tuple[str, dict[str, Any]]] = []
+
+    def warning(self, event: str, **kw: Any) -> None:
+        self.warnings.append((event, kw))
+
+    def __getattr__(self, _name: str) -> Any:
+        return lambda *a, **k: None
 
 
-def _ctx() -> Any:
-    return SimpleNamespace(llm_tokens=0, external_units=0, baseline_tokens=None)
+@pytest.fixture
+def log(monkeypatch: pytest.MonkeyPatch) -> RecordingLog:
+    recorder = RecordingLog()
+    monkeypatch.setattr(pipeline_mod, "log", recorder)
+    return recorder
 
 
-def _spec() -> Any:
+def _finish(out: dict[str, Any], response_format: str) -> Any:
     load_all()
     spec = get_tool("job_list")
     assert spec is not None and not spec.machine_output
-    return spec
+    services: Any = SimpleNamespace(settings=get_settings())
+    ctx: Any = SimpleNamespace(llm_tokens=0, external_units=0, baseline_tokens=None)
+    return ToolPipeline(services)._finish(spec, out, response_format, ctx, status="ok")
 
 
-def test_hard_truncation_logs_warning() -> None:
+def test_hard_truncation_logs_warning(log: RecordingLog) -> None:
     huge = {"summary": "banyak", "items": [{"text": "x" * 400} for _ in range(400)]}
-    with capture_logs() as logs:
-        outcome = _pipeline()._finish(_spec(), huge, "detailed", _ctx(), status="ok")
+    outcome = _finish(huge, "detailed")
     assert outcome.structured["truncated"] is True
-    [event] = [e for e in logs if e["event"] == "tool.output_hard_truncated"]
-    assert event["log_level"] == "warning" and event["tool"] == "job_list"
-    assert event["tokens_before"] > event["tokens_after"]
+    [(event, detail)] = log.warnings
+    assert event == "tool.output_hard_truncated" and detail["tool"] == "job_list"
+    assert detail["tokens_before"] > detail["tokens_after"]
 
 
-def test_small_output_logs_nothing() -> None:
-    with capture_logs() as logs:
-        _pipeline()._finish(_spec(), {"summary": "kecil"}, "concise", _ctx(), status="ok")
-    assert not [e for e in logs if e["event"] == "tool.output_hard_truncated"]
+def test_small_output_logs_nothing(log: RecordingLog) -> None:
+    _finish({"summary": "kecil"}, "concise")
+    assert log.warnings == []
