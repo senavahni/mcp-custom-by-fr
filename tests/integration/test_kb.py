@@ -163,9 +163,12 @@ async def _ingest(env: Env, cid: str, source: dict[str, Any], **kw: Any) -> dict
     return dict(res.structured)
 
 
-async def test_fallback_mode_without_pgvector(env: Env) -> None:
+async def test_storage_mode_matches_installed_extension(env: Env) -> None:
     async with env.services.db.session() as session:
-        assert await vector_mode(session) == "array"
+        installed = await session.scalar(
+            text("SELECT EXISTS (SELECT FROM pg_extension WHERE extname='vector')")
+        )
+        assert await vector_mode(session) == ("vector" if installed else "array")
 
 
 async def test_ingest_is_idempotent_and_search_modes(env: Env) -> None:
