@@ -92,15 +92,14 @@ async def test_web_scrape_ok_and_ssrf_denied(services: Services) -> None:
 
 async def test_web_scrape_respects_robots(services: Services) -> None:
     robots = httpx.MockTransport(lambda r: httpx.Response(200, text="User-agent: *\nDisallow: /\n"))
-    old_http = services.http
-    services.http = httpx.AsyncClient(transport=robots)
+    # robots.txt diambil lewat klien ber-alamat-patok (services.extras["safe_http"])
+    services.extras["safe_http"] = httpx.AsyncClient(transport=robots)
     try:
         page = FakePage({})
         _prepare(services, page)
         job = await _run_job(services, "web_scrape", {"urls": ["https://93.184.216.34/x"]})
     finally:
-        await services.http.aclose()
-        services.http = old_http
+        await services.extras.pop("safe_http").aclose()
     assert (job.result or {})["stats"]["status"] == {"skipped_robots": 1}
     assert page.opened == []
 

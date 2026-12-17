@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+import httpx
 from pydantic import create_model
 from sqlalchemy import select
 
@@ -27,6 +28,7 @@ from mcp_marketing.services.browser import extract as ex
 from mcp_marketing.services.browser.driver_pool import PageSource, launcher_for, profile_store
 from mcp_marketing.services.browser.login_window import LOGIN_URLS, opener_for
 from mcp_marketing.services.browser.politeness import DomainRateLimiter, RobotsCache, domain_of
+from mcp_marketing.services.browser.safe_http import safe_http_client
 from mcp_marketing.services.browser.ssrf import check_url
 from mcp_marketing.services.results.result_store import Owner
 from mcp_marketing.utils.text import truncate
@@ -38,6 +40,7 @@ log = get_logger(__name__)
 
 PAGE_COLS = ["url", "title", "status", "chars", "content_hash", "published_at"]
 INLINE_MAX_PAGES = 3
+SAFE_HTTP_KEY = "safe_http"
 INLINE_TOKENS = 1_200
 EXTRACT_PAGE_CHARS = 6_000
 _TRACKING = re.compile(r"^(utm_\w+|fbclid|gclid|mc_cid|mc_eid|ref|igshid)$", re.I)
@@ -66,6 +69,15 @@ def normalize_url(url: str) -> str:
     return urlunsplit((parts.scheme.lower(), (parts.netloc or "").lower(), path, query, ""))
 
 
+def _safe_http(job: JobCtx, allow_private: bool) -> httpx.AsyncClient:
+    """Satu klien ber-alamat-patok per proses (robots.txt dari host tidak tepercaya)."""
+    client = job.services.extras.get(SAFE_HTTP_KEY)
+    if client is None:
+        client = safe_http_client(allow_private=allow_private)
+        job.services.extras[SAFE_HTTP_KEY] = client
+    return client
+
+
 class PageScraper:
     """Satu halaman: SSRF -> robots -> rate limit -> buka -> cek blokir -> ekstrak -> simpan."""
 
@@ -74,7 +86,7 @@ class PageScraper:
         self.opts = opts
         s = job.services.settings.browser
         self.allow_private = s.scrape_allow_private_network
-        self.robots = RobotsCache(job.services.http)
+        self.robots = RobotsCache(_safe_http(job, self.allow_private))
         self.limiter: DomainRateLimiter = job.services.extras.get(
             "domain_limiter"
         ) or DomainRateLimiter(s.scrape_per_domain_rpm)

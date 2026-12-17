@@ -46,6 +46,8 @@ class Env:
 
     def use_http(self, handler: Callable[[httpx.Request], httpx.Response]) -> None:
         self.services.http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        # robots.txt memakai klien ber-alamat-patok; pakai mock yang sama di test
+        self.services.extras["safe_http"] = self.services.http
 
     def use_settings(self, **social: Any) -> None:
         s = self.services.settings

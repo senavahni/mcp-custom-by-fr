@@ -74,6 +74,9 @@ async def close_services(services: Services) -> None:
     if services.llm is not None:
         await services.llm.close()
     await services.http.aclose()
+    safe_http = services.extras.get("safe_http")
+    if safe_http is not None:
+        await safe_http.aclose()
     await services.db.dispose()
     set_database(None)
 
