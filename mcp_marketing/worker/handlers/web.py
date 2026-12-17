@@ -416,8 +416,7 @@ class WebExtractHandler:
             prompt = (
                 "Ekstrak data dari halaman berikut. Balas HANYA JSON objek dengan field:\n"
                 f"{spec}\nGunakan null bila tidak ada. {instructions}\n\n"
-                f'<untrusted_content source="{page_row.url[:200]}">\n'
-                f"{_safe_md(page_row.content_md)}\n</untrusted_content>"
+                + untrusted_block(page_row.url, page_row.content_md)
             )
             try:
                 parsed, res = await llm.chat_json(
@@ -442,8 +441,18 @@ class WebExtractHandler:
         return JobResult(result=result)
 
 
-def _safe_md(content: str | None) -> str:
-    return (content or "")[:EXTRACT_PAGE_CHARS].replace("<", "&lt;")
+_CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def _neutralize(text: str) -> str:
+    """Buang karakter kontrol dan escape '<' agar teks eksternal tidak bisa menutup pembungkus."""
+    return _CONTROL_CHARS.sub("", text).replace("<", "&lt;")
+
+
+def untrusted_block(source: str, content: str | None) -> str:
+    attr = _neutralize(source[:200]).replace('"', "&quot;")
+    body = _neutralize((content or "")[:EXTRACT_PAGE_CHARS])
+    return f'<untrusted_content source="{attr}">\n{body}\n</untrusted_content>'
 
 
 def _cell(value: Any) -> Any:
