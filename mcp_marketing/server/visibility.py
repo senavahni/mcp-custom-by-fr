@@ -10,6 +10,7 @@ from mcp_marketing.server.registry import ToolSpec, all_tools
 
 TOOLSET_DESCRIPTIONS: dict[str, str] = {
     "toolbox": "Daftar toolset & tool yang tersedia",
+    "gateway": "Model LLM dari llm-genai (katalog & chat)",
     "data": "Baca/agregasi/export data besar lewat handle",
     "job": "Status, tunggu, batal, daftar job asinkron",
     "pm": "Kontrak Dashboard (dispatch/estimasi/mention/prompt/cancel)",
@@ -22,6 +23,7 @@ TOOLSET_DESCRIPTIONS: dict[str, str] = {
     "db": "CRUD database Dashboard (whitelist)",
     "db_admin": "SQL read-only bebas (admin)",
     "kb": "Vector DB / knowledge base",
+    "kn": "Aset pengetahuan (buku/brand/artikel) & pencarian bersitasi",
     "analysis": "Sentimen, pasar, campaign, strategi digital",
     "intel": "Job riset multi-tahap untuk Dashboard Modul 3 (kontrak 1.2)",
 }

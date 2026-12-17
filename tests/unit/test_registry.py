@@ -1,7 +1,7 @@
 from mcp_marketing.core.config import get_settings
 from mcp_marketing.server.auth import ClientIdentity
 from mcp_marketing.server.registry import MAX_DESCRIPTION, MAX_SUMMARY, all_tools, compact_schema
-from mcp_marketing.server.visibility import visible_tools
+from mcp_marketing.server.visibility import TOOLSET_DESCRIPTIONS, visible_tools
 from mcp_marketing.tools import load_all
 
 
@@ -14,6 +14,12 @@ def test_all_tool_descriptions_within_limits() -> None:
         assert len(spec.summary) <= MAX_SUMMARY, spec.name
         assert spec.input_schema()["type"] == "object"
         assert spec.output_schema()["type"] == "object"
+
+
+def test_every_toolset_has_description() -> None:
+    load_all()
+    missing = {s.toolset for s in all_tools()} - set(TOOLSET_DESCRIPTIONS)
+    assert missing == set()
 
 
 def test_schema_has_no_auto_titles_but_keeps_title_property() -> None:

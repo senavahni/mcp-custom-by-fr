@@ -4,7 +4,7 @@
 
 | Kebutuhan | Lokasi |
 |---|---|
-| Instruksi kerja yang dipakai Codex saat membuka repo | `.codex/skills/<nama>/SKILL.md`. Lihat [contoh Graphify](../.codex/skills/graphify/SKILL.md). |
+| Instruksi kerja untuk Codex atau Claude Code | Sumber di `documentation/skills/<nama>/SKILL.md`, disalin ke `.codex/skills/` atau `.claude/skills/` lokal (keduanya tidak dilacak git). Lihat [contoh menambah tool](skills/mcp-add-tool/SKILL.md). |
 | Peran, prompt, dan batas agent Dashboard | Admin Console atau profil bawaan. Ikuti [panduan agent](agents.md). |
 | Operasi yang bisa dipanggil klien MCP atau agent | Handler Python di `mcp_marketing/tools/`, skema Pydantic dan dekorator `@tool`, lalu daftarkan modul di loader. |
 
@@ -76,12 +76,14 @@ async def demo_posts(inp: PostsIn, ctx: ToolContext) -> dict[str, Any]:
 - Input & output model Pydantic; deskripsi ≤ 300 char, summary ≤ 80 char (`tests/unit/test_registry.py`).
 - Unit test: sukses, validasi gagal, error upstream; output `concise` ≤ 1.500 token.
 - Contoh pemakaian ditambahkan di `MCP_SPEC.md`; env baru di `.env.example` + ARCHITECTURE §8.
+
 ## Menambah kemampuan pada instalasi standalone
 
 1. Tentukan siapa pemanggilnya dan toolset yang akan diberikan ke key klien itu. Deklarasikan skema input dan output di modul Python. Tandai handler yang bisa berjalan dengan database MCP saja memakai `standalone=True`.
 2. Untuk tool yang menggunakan model, tambahkan `requires_gateway=True`. Pakai `ctx.services.llm`, teruskan `ctx.budget`, lalu catat token aktual pada konteks. Contoh lengkap ada di `mcp_marketing/tools/gateway.py`.
-3. Tambahkan modul ke `TOOL_MODULES` di `mcp_marketing/tools/__init__.py`. Uji discovery, panggilan yang berhasil, penolakan key tanpa izin, dan perilaku saat integrasi mati.
-4. Untuk instruksi kerja Codex, buat `.codex/skills/<nama>/SKILL.md` dengan front matter `name` dan `description`. Isi tujuan, kapan dipakai, langkah, serta cara memeriksa hasil. Contoh di repo ini adalah `.codex/skills/graphify/SKILL.md`. Untuk perilaku agen Dashboard, ubah profil dan batas toolset melalui konsol instalasi terintegrasi.
+3. Tool yang menulis data memakai `writes=True`; tool khusus admin memakai `admin_only=True`. Tool yang membaca data project mengambil workspace pemanggil lewat `workspace_scope(ctx)` dan menjawab `NotFound` untuk resource di luar scope.
+4. Tambahkan modul ke `TOOL_MODULES` di `mcp_marketing/tools/__init__.py`. Toolset baru butuh entri di `TOOLSET_DESCRIPTIONS` (dicek `tests/unit/test_registry.py`). Uji discovery, panggilan yang berhasil, penolakan key tanpa izin, dan perilaku saat integrasi mati. Template uji akses: `tests/integration/test_standalone.py`.
+5. Untuk instruksi kerja agen koding, buat `documentation/skills/<nama>/SKILL.md` dengan front matter `name` dan `description`. Isi tujuan, kapan dipakai, langkah, serta cara memeriksa hasil. Salin folder skill ke `.codex/skills/` atau `.claude/skills/` agar terbaca. Contoh: [mcp-add-tool](skills/mcp-add-tool/SKILL.md). Profil agen Dashboard diatur lewat konsol atau profil bawaan ([panduan agent](agents.md)); konsol dan agent runtime hanya aktif pada instalasi terintegrasi.
 
 ### Model dari llm-genai
 
