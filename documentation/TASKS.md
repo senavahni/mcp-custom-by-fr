@@ -18,4 +18,14 @@
 | MIG-04 | Pindahkan data MCP ke database sendiri dan ganti pembacaan Dashboard dengan API yang sesuai. | Restore, rekonsiliasi, uji scope, dan rollback diuji di staging sebelum cutover. |
 | MIG-05 | Rilis bertahap dan pensiunkan jalur lama setelah masa observasi. | Jalur standalone dan terintegrasi lulus smoke test serta E2E. Rollback tersedia selama transisi. |
 
+Status 2026-12-17:
+
+| ID | Status | Bukti dan sisa |
+|---|---|---|
+| MIG-01 | Selesai | [Baseline](planning/BASELINE.md), uji kontrak lintas repo. Drift kontrak Intel 1.3 tercatat di [laporan kontrak](contract-report.md) |
+| MIG-02 | Selesai | `STANDALONE=true`, `tests/integration/test_standalone.py`, smoke SDK Dashboard |
+| MIG-03 | Selesai | [Panduan tool](dev-guide-tools.md), skill [mcp-add-tool](skills/mcp-add-tool/SKILL.md), uji akses toolset `gateway` |
+| MIG-04 | Sebagian | Latihan restore lulus ([MIG-04-DRILL](planning/MIG-04-DRILL.md), `scripts/drill_restore.py`). Menunggu API baca Dashboard ([DASHBOARD-READ-API](planning/DASHBOARD-READ-API.md)) dan latihan di staging |
+| MIG-05 | Belum | Butuh E2E dengan Dashboard dan Gateway nyata serta masa observasi. Panduan rilis: [deployment](deployment.md) |
+
 Dependensi utama adalah MIG-01 → MIG-02 → MIG-04 → MIG-05. MIG-03 bisa mulai setelah baseline tersedia. Lihat [rencana migrasi](planning/MIGRATION.md) dan [SRS](SRS.md).

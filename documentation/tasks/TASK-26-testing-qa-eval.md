@@ -49,9 +49,9 @@ Membuktikan bahwa MCP benar (unit/integration), patuh kontrak Dashboard (contrac
 - Coverage total ≥ 80% (`services/`, `tools/`, `server/`, `worker/`); mypy strict modul inti; ruff bersih.
 
 ## Checklist Implementasi
-- [ ] Fixture DB test (schema Dashboard + mcp) & factory data.
+- [x] Fixture DB test (schema Dashboard + mcp) & factory data.
 - [ ] Lengkapi unit/integration yang kurang hingga coverage target.
-- [ ] Suite contract + `docs/contract-report.md`.
+- [x] Suite contract + `docs/contract-report.md`.
 - [ ] Suite E2E + UAT + `docs/uat-report.md`.
 - [ ] Harness eval token (tool naif, snapshot data, runner, rubrik) + laporan.
 - [ ] Uji performa ringan (`scripts/bench_tools.py`).
@@ -66,3 +66,9 @@ Membuktikan bahwa MCP benar (unit/integration), patuh kontrak Dashboard (contrac
 - [ ] Checklist & Acceptance Criteria terpenuhi.
 - [ ] Laporan contract, UAT, eval, performa terbit di `docs/`.
 - [ ] Bug kritis = 0; bug mayor punya rencana perbaikan terjadwal.
+
+## Status verifikasi — 2026-12-17
+
+- Selesai: fixture DB integrasi (`tests/integration/conftest.py`); suite kontrak 1.0, Intel 1.2, Intel 1.3 lintas repo (`test_contract.py`, `test_contract_cross_repo.py`) dan `documentation/contract-report.md`. Integration 164+ lulus; unit 737+ lulus.
+- Kontrak Intel 1.3 masih drift dengan Dashboard (xfail ketat), lihat laporan kontrak.
+- Belum: ukur coverage; E2E/UAT dengan sistem nyata dan laporannya; harness eval token; `scripts/bench_tools.py`.

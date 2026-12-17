@@ -14,17 +14,17 @@ Memastikan MCP tidak menjadi celah: kredensial aman, akses data minimum, input e
 ## Spesifikasi & Checklist
 
 ### 1. Kredensial & secret
-- [ ] Semua secret dari env; validasi panjang & keunikan (TASK-02); `secret_scan.py` di `check.bat`.
+- [x] Semua secret dari env; validasi panjang & keunikan (TASK-02); `secret_scan.py` di `check.bat`.
 - [ ] API key klien: hash HMAC + pepper, tampil sekali, rotasi (`rotate-client`) dengan masa tumpang 24 jam opsional.
-- [ ] Token X/Threads & proxy hanya disebut lewat **nama env** di DB (`proxy_url_env`), tidak pernah disimpan nilainya.
+- [x] Token X/Threads & proxy hanya disebut lewat **nama env** di DB (`proxy_url_env`), tidak pernah disimpan nilainya.
 - [ ] Folder `browser_profiles/` berisi cookie login → ACL Windows hanya user layanan; tidak pernah di-backup ke lokasi bersama; dicantumkan di `.gitignore`.
-- [ ] Prosedur rotasi `MCP_WEBHOOK_SECRET` bersama tim Dashboard (`_PREVIOUS`) terdokumentasi.
+- [x] Prosedur rotasi `MCP_WEBHOOK_SECRET` bersama tim Dashboard (`_PREVIOUS`) terdokumentasi.
 
 ### 2. Akses & otorisasi
 - [ ] Uji ulang grant DB (`test_grants.py`) masuk CI integration.
 - [ ] Semua tool yang menerima ID (task, project, handle, job, report, collection) memeriksa kepemilikan/workspace → `NOT_FOUND` (bukan `FORBIDDEN`) untuk mencegah enumerasi.
 - [ ] Toolset admin (`db_sql_readonly`, `/admin/*`, `data_export`) hanya `is_admin`.
-- [ ] Rate limit per klien aktif; batas body 2 MB; batas jumlah item per argumen (urls ≤ 50, keywords ≤ 10, texts ≤ 300).
+- [x] Rate limit per klien aktif; batas body 2 MB; batas jumlah item per argumen (urls ≤ 50, keywords ≤ 10, texts ≤ 300).
 
 ### 3. Prompt injection & konten tidak tepercaya
 - [ ] Semua teks dari web/sosmed/komentar/blok yang masuk ke LLM dibungkus `<untrusted_content source="…" id="…">…</untrusted_content>`; system prompt agent menyatakan isi tag adalah data, bukan instruksi.
@@ -34,19 +34,19 @@ Memastikan MCP tidak menjadi celah: kredensial aman, akses data minimum, input e
 
 ### 4. Scraping & kepatuhan
 - [ ] SSRF guard (TASK-14) diuji ulang, termasuk DNS rebinding (resolve ulang sebelum koneksi).
-- [ ] robots.txt default dihormati; override hanya admin & tercatat.
+- [x] robots.txt default dihormati; override hanya admin & tercatat.
 - [ ] Rate limit per domain/profil; jam kerja crawl dapat dibatasi (`CRAWL_ALLOWED_HOURS` opsional).
 - [ ] Dokumen kebijakan: akun khusus organisasi, persetujuan legal/manajemen untuk crawling platform, tidak melewati CAPTCHA/paywall, penghapusan data atas permintaan.
 
 ### 5. Privasi data
-- [ ] Retensi (DATABASE §6) berjalan otomatis; `raw` dihapus 14 hari.
+- [x] Retensi (DATABASE §6) berjalan otomatis; `raw` dihapus 14 hari.
 - [ ] Mode `privacy=strict` (env `SOCIAL_PRIVACY_MODE`): `author_handle` di-hash (`sha256(salt+handle)[:12]`) sebelum dikirim ke LLM dan di laporan; handle asli hanya di DB.
 - [ ] Email/password user Dashboard tidak pernah terbaca (grant) dan tidak dikirim ke LLM (assert di `gateway_client`: pola email di prompt → masking).
 - [ ] Log tidak memuat isi teks sosmed penuh (dipotong 100 char di level debug saja).
 
 ### 6. Dependensi
 - [ ] `pip-audit` di `check.bat` (gagal bila ada CVE High/Critical tanpa pengecualian terdokumentasi).
-- [ ] Versi chromedriver/Chrome terpantau (TASK-14).
+- [x] Versi chromedriver/Chrome terpantau (TASK-14).
 
 ## Pengujian
 - Suite `tests/security/`: IDOR handle/job/report lintas klien, SSRF (10 vektor + rebinding), SQL injection `db_*`, prompt injection red-team (live, manual + otomatis), redaksi log, privacy mode.
@@ -60,3 +60,9 @@ Memastikan MCP tidak menjadi celah: kredensial aman, akses data minimum, input e
 - [ ] Semua checklist tercentang & Acceptance Criteria terpenuhi.
 - [ ] Laporan security review (`docs/security-review.md`) ditandatangani reviewer.
 - [ ] Kebijakan scraping & privasi disetujui manajemen.
+
+## Status verifikasi — 2026-12-17
+
+- Selesai dan bukti: secret dan `secret_scan` (`core/config.py`, `check.bat`); `proxy_url_env`; rate limit, body 2 MB, batas item (`test_rate_limit`, `test_body_limit_413`); robots admin-only; retensi `raw` 14 hari; prosedur rotasi webhook (`documentation/operations.md`). Konten halaman web dibersihkan dari karakter kontrol dan kutip (`untrusted_block`, `test_browser_extract.py`).
+- ID lintas workspace dijawab `NOT_FOUND` untuk task, project, KB, intel (`test_task_tools.py`, `test_kb.py`, `test_intel.py`). `FORBIDDEN` tetap dipakai untuk pembatasan run atas resource yang terlihat di workspace yang sama; ini disengaja.
+- Belum: masa tumpang 24 jam rotasi key; ACL `browser_profiles/`; CI untuk test grant (`tests/integration/test_database.py::test_grants_least_privilege`); `data_export` belum admin-only; atribut `id` pada `untrusted_content`; red-team 15 payload; DNS rebinding; `CRAWL_ALLOWED_HOURS`; dokumen kebijakan scraping; `SOCIAL_PRIVACY_MODE`; masking email di `gateway_client`; `pip-audit`; laporan security review.

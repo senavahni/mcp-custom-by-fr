@@ -40,9 +40,9 @@ Operator dapat mengetahui apakah MCP sehat, berapa token/biaya yang dipakai per 
 - [ ] Endpoint health live/ready.
 - [ ] Semua metrics di atas + registrasi di pipeline/worker/outbox.
 - [ ] Rollup + endpoint usage/savings/runs.
-- [ ] CLI `usage-report`.
+- [x] CLI `usage-report`.
 - [ ] Warning operasional.
-- [ ] `docs/operations.md#monitoring` (contoh query PromQL & panel Grafana opsional).
+- [x] `docs/operations.md#monitoring` (contoh query PromQL & panel Grafana opsional).
 
 ## Pengujian
 - Ready: DB mati → `down`; Gateway mati → `degraded`.
@@ -57,5 +57,10 @@ Operator dapat mengetahui apakah MCP sehat, berapa token/biaya yang dipakai per 
 
 ## Definition of Done
 - [ ] Checklist & Acceptance Criteria terpenuhi; coverage ≥ 80%.
-- [ ] Dokumentasi monitoring terbit.
+- [x] Dokumentasi monitoring terbit.
 - [ ] Review disetujui.
+
+## Status verifikasi — 2026-12-17
+
+- Selesai: `/health/live`, `/health/ready` (cek DB dan vector), `/metrics` (9 metrik di `core/metrics.py`), rollup `usage_daily`, CLI `manage.py usage-report`, bagian monitoring di `documentation/operations.md`.
+- Belum: status `degraded` dan cek Gateway/worker/outbox di `/health/ready`; metrik cache hit, latensi/error LLM, gauge job, `runs_active`; endpoint `/admin/usage`, `/admin/savings`, `/admin/runs/{id}`; warning cache-miss dan Gateway degraded; endpoint metrik worker; `fail_under` coverage.

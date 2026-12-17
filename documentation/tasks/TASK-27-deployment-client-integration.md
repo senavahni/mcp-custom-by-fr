@@ -62,7 +62,7 @@ MCP_SERVICE_TOKEN=<sama dengan MCP>
 - [ ] Skrip start/stop/update/healthcheck + PID + graceful shutdown.
 - [ ] Autostart Task Scheduler terdokumentasi & diuji.
 - [ ] Dockerfile + compose opsional (server saja).
-- [ ] `docs/deployment.md`, `docs/client-integration.md`, `docs/operations.md`.
+- [x] `docs/deployment.md`, `docs/client-integration.md`, `docs/operations.md`.
 - [ ] Konfigurasi Dashboard & agent terdaftar; seed `MCP_Assistant`.
 - [ ] Go-live checklist (di bawah) dijalankan.
 
@@ -88,3 +88,8 @@ MCP_SERVICE_TOKEN=<sama dengan MCP>
 - [ ] Checklist & go-live checklist tercentang; Acceptance Criteria terpenuhi.
 - [ ] Rilis `v1.0.0` ditag, `CHANGELOG.md` lengkap.
 - [ ] Serah terima ke operator + sesi pelatihan singkat pengguna (cara menghubungkan Claude Desktop & memakai toolset).
+
+## Status verifikasi — 2026-12-17
+
+- Selesai: `documentation/deployment.md` (mode, go-live, Task Scheduler, pembaruan, pindah DB), `documentation/client-integration.md`, `scripts/healthcheck.py`, graceful shutdown server (25 s) dan worker (SIGINT/SIGTERM).
+- Belum: file PID, `update.bat`, stop yang graceful di `stop-all.bat`; Dockerfile; seed `MCP_Assistant`; uji autostart; seluruh go-live checklist (butuh lingkungan produksi); tag `v1.0.0`.
