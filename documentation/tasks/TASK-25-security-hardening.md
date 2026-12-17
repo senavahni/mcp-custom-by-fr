@@ -41,7 +41,7 @@ Memastikan MCP tidak menjadi celah: kredensial aman, akses data minimum, input e
 ### 5. Privasi data
 - [x] Retensi (DATABASE §6) berjalan otomatis; `raw` dihapus 14 hari.
 - [ ] Mode `privacy=strict` (env `SOCIAL_PRIVACY_MODE`): `author_handle` di-hash (`sha256(salt+handle)[:12]`) sebelum dikirim ke LLM dan di laporan; handle asli hanya di DB.
-- [ ] Email/password user Dashboard tidak pernah terbaca (grant) dan tidak dikirim ke LLM (assert di `gateway_client`: pola email di prompt → masking).
+- [x] Email/password user Dashboard tidak pernah terbaca (grant) dan tidak dikirim ke LLM (assert di `gateway_client`: pola email di prompt → masking).
 - [ ] Log tidak memuat isi teks sosmed penuh (dipotong 100 char di level debug saja).
 
 ### 6. Dependensi
@@ -67,5 +67,6 @@ Memastikan MCP tidak menjadi celah: kredensial aman, akses data minimum, input e
 - ID lintas workspace dijawab `NOT_FOUND` untuk task, project, KB, intel (`test_task_tools.py`, `test_kb.py`, `test_intel.py`). `FORBIDDEN` tetap dipakai untuk pembatasan run atas resource yang terlihat di workspace yang sama; ini disengaja.
 - SSRF: `tests/security/test_ssrf.py` menguji 15 alamat internal (termasuk IPv4 desimal, heksa, oktal, singkatan yang dibaca browser), skema non-http, jawaban DNS campuran, DNS rebinding, dan redirect ke alamat metadata. robots.txt kini diambil lewat `safe_http_client` (`services/browser/safe_http.py`): host di-resolve sekali, dicek, lalu koneksi dibuka ke alamat itu; redirect ikut dicek. Sebelumnya redirect robots.txt tidak dicek sama sekali.
 - Sisa risiko SSRF: navigasi Chrome (`page.open`) me-resolve DNS sendiri. Guard me-resolve tepat sebelum navigasi dan mengecek `final_url` sesudahnya, tetapi tidak bisa mematok alamat yang dipakai Chrome. Mitigasi operasional: jalankan worker di host/jaringan yang tidak bisa menjangkau layanan internal, atau lewatkan Chrome melalui proxy penyaring (`proxy_url_env` per profil).
+- Email disamarkan menjadi `[email]@<domain>` di `GatewayClient.chat` untuk isi pesan dan argumen tool call, sebelum cache key dan pengiriman (`services/llm/privacy.py`, `tests/security/test_llm_privacy.py`). Grant `users.email` = false diuji `test_grants_least_privilege`.
 - CI (`.github/workflows/ci.yml`) menjalankan seluruh test integration termasuk `test_grants_least_privilege`, dan `pip-audit` dengan pengecualian bertanggal (`security/audit-exceptions.json`).
-- Belum: masa tumpang 24 jam rotasi key; ACL `browser_profiles/`; `data_export` belum admin-only (menunggu keputusan); atribut `id` pada `untrusted_content`; red-team 15 payload; `CRAWL_ALLOWED_HOURS`; dokumen kebijakan scraping; `SOCIAL_PRIVACY_MODE`; masking email di `gateway_client`; laporan security review.
+- Belum: masa tumpang 24 jam rotasi key; ACL `browser_profiles/`; `data_export` belum admin-only (menunggu keputusan); atribut `id` pada `untrusted_content`; red-team 15 payload; `CRAWL_ALLOWED_HOURS`; dokumen kebijakan scraping; `SOCIAL_PRIVACY_MODE`; laporan security review.

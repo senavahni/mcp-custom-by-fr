@@ -40,6 +40,7 @@ from mcp_marketing.models import LlmCall
 from mcp_marketing.services.agent.budget import BudgetScope
 from mcp_marketing.services.llm import prompts
 from mcp_marketing.services.llm.credentials import CredentialStore, GatewayKey
+from mcp_marketing.services.llm.privacy import mask_messages
 from mcp_marketing.services.llm.route_policy import resolve
 from mcp_marketing.services.results.cache import ResultCache, llm_cache_key
 from mcp_marketing.utils.crypto import sha256_hex
@@ -261,6 +262,8 @@ class GatewayClient:
         budget: BudgetScope | None = None,
         prompt_version: str | None = None,
     ) -> ChatResult:
+        # TASK-25: email (mis. user Dashboard, kontak dari halaman web) tidak dikirim utuh ke LLM
+        messages = mask_messages(messages)
         route, cfg = resolve(purpose, self.settings.llm, route_override=route_override)
         max_tokens = max_tokens or cfg.max_tokens
         temperature = cfg.temperature if temperature is None else temperature
