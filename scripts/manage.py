@@ -114,17 +114,22 @@ async def _db_check() -> int:
                 await conn.execute(text("SELECT version_num FROM mcp.alembic_version"))
             ).scalar()
             checks = {
-                "users.email (harus False)": (
-                    "SELECT has_column_privilege('public.users','email','SELECT')"
-                ),
-                "users.display_name (harus True)": (
-                    "SELECT has_column_privilege('public.users','display_name','SELECT')"
-                ),
-                "INSERT public.tasks (harus False)": (
-                    "SELECT has_table_privilege('public.tasks','INSERT')"
-                ),
                 "INSERT mcp.jobs (harus True)": "SELECT has_table_privilege('mcp.jobs','INSERT')",
             }
+            # tabel Dashboard (schema public) hanya ada pada instalasi terintegrasi
+            if not s.standalone:
+                checks = {
+                    "users.email (harus False)": (
+                        "SELECT has_column_privilege('public.users','email','SELECT')"
+                    ),
+                    "users.display_name (harus True)": (
+                        "SELECT has_column_privilege('public.users','display_name','SELECT')"
+                    ),
+                    "INSERT public.tasks (harus False)": (
+                        "SELECT has_table_privilege('public.tasks','INSERT')"
+                    ),
+                    **checks,
+                }
             print(f"PostgreSQL : {version}")
             print(f"pgvector   : {vector or 'TIDAK TERPASANG (KB/vector belum aktif)'}")
             print(f"Alembic    : {revision}")
