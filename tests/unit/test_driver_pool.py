@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
@@ -19,10 +20,15 @@ from mcp_marketing.services.collectors.trends_google import BrowserTransport, Go
 def _settings(tmp_path: Path, driver_major: str | None) -> Any:
     chrome = tmp_path / "chrome" / "chrome.exe"
     (chrome.parent / "131.0.6778.85").mkdir(parents=True)
-    driver = tmp_path / "bin" / "chromedriver.bat"
+    # Driver palsu yang bisa dieksekusi di Windows (.bat) maupun Linux/CI (skrip sh).
+    windows = sys.platform == "win32"
+    driver = tmp_path / "bin" / ("chromedriver.bat" if windows else "chromedriver")
     if driver_major:
         driver.parent.mkdir(parents=True)
-        driver.write_text(f"@echo ChromeDriver {driver_major}.0.6778.85 (abc)\n", encoding="utf-8")
+        line = f"ChromeDriver {driver_major}.0.6778.85 (abc)"
+        script = f"@echo {line}\n" if windows else f"#!/bin/sh\necho '{line}'\n"
+        driver.write_text(script, encoding="utf-8")
+        driver.chmod(0o755)
     browser = SimpleNamespace(chrome_binary=chrome, chromedriver_path=driver)
     return SimpleNamespace(browser=browser)
 

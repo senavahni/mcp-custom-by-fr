@@ -99,17 +99,22 @@ MINIMAL_PUBLIC_SCHEMA = """
 CREATE TABLE users (id uuid PRIMARY KEY, email text, username text, display_name varchar(100),
   password_hash text, avatar_url text, is_active boolean DEFAULT true);
 CREATE TABLE refresh_tokens (id uuid PRIMARY KEY, token_hash text);
-CREATE TABLE workspaces (id uuid PRIMARY KEY, name varchar(100), timezone varchar(64), deleted_at timestamptz);
+CREATE TABLE workspaces (id uuid PRIMARY KEY, name varchar(100), owner_id uuid, timezone varchar(64),
+  deleted_at timestamptz);
 CREATE TABLE workspace_members (workspace_id uuid, user_id uuid, role text, PRIMARY KEY (workspace_id, user_id));
 CREATE TABLE agents (id uuid PRIMARY KEY, workspace_id uuid, name varchar(100), handle text,
   mcp_agent_key varchar(100), is_active boolean, deleted_at timestamptz);
 CREATE TABLE projects (id uuid PRIMARY KEY, workspace_id uuid, title varchar(200), description text,
-  created_at timestamptz DEFAULT now(), deleted_at timestamptz);
+  icon text, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now(),
+  deleted_at timestamptz);
+CREATE TYPE task_status AS ENUM ('todo', 'in_progress', 'in_review', 'done');
 CREATE TABLE tasks (id uuid PRIMARY KEY, project_id uuid, parent_task_id uuid, depth smallint, title varchar(500),
-  status text, priority text, assignee_type text, start_date date, end_date date, is_milestone boolean,
+  status task_status, priority text, assignee_type text, assignee_user_id uuid, assignee_agent_id uuid,
+  start_date date, end_date date, is_milestone boolean,
   tags text[], agent_status text, completed_at timestamptz, deleted_at timestamptz);
 CREATE TABLE document_blocks (id uuid PRIMARY KEY, project_id uuid, task_id uuid, parent_block_id uuid,
-  block_type varchar(32), content_json jsonb, plain_text text, order_index int, version int,
+  block_type varchar(32), content_json jsonb, plain_text text, order_index int,
+  version int NOT NULL DEFAULT 1,
   updated_at timestamptz, deleted_at timestamptz);
 CREATE TABLE comments (id uuid PRIMARY KEY, project_id uuid, entity_type text, entity_id uuid,
   parent_comment_id uuid, author_type text, content text, created_at timestamptz, deleted_at timestamptz);
