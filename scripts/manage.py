@@ -5,6 +5,7 @@ python scripts/manage.py seed [--force | --upgrade]
 python scripts/manage.py db-check
 python scripts/manage.py create-client --name claude-desktop --toolsets toolbox,data,job,trends
 python scripts/manage.py list-clients
+python scripts/manage.py usage-report --month 2026-11 > laporan.md
 python scripts/manage.py revoke-client <id|name>
 python scripts/manage.py rotate-client <id|name>
 python scripts/manage.py job-retry <job_id>
@@ -172,6 +173,14 @@ def cmd_create_client(args: argparse.Namespace) -> int:
     print("Klien dibuat:", summary)
     print("API KEY (tampil SEKALI, simpan sekarang):")
     print(key)
+    return 0
+
+
+def cmd_usage_report(args: argparse.Namespace) -> int:
+    from mcp_marketing.services.usage_report import monthly_usage, render_markdown
+
+    usage = asyncio.run(_with_db(lambda s: monthly_usage(s, args.month)))
+    print(render_markdown(args.month, usage), end="")
     return 0
 
 
@@ -660,6 +669,14 @@ def cmd_gateway_keys(args: argparse.Namespace) -> int:
     return 2
 
 
+def _month(value: str) -> str:
+    try:
+        datetime.strptime(value, "%Y-%m")
+    except ValueError:
+        raise argparse.ArgumentTypeError("format bulan harus YYYY-MM") from None
+    return value
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="CLI MCP Marketing")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -692,6 +709,9 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_create_client)
 
     sub.add_parser("list-clients").set_defaults(fn=cmd_list_clients)
+    p = sub.add_parser("usage-report", help="laporan markdown pemakaian per tool")
+    p.add_argument("--month", required=True, type=_month, help="YYYY-MM")
+    p.set_defaults(fn=cmd_usage_report)
     for name, fn in (("revoke-client", cmd_revoke_client), ("rotate-client", cmd_rotate_client)):
         p = sub.add_parser(name)
         p.add_argument("client", help="id atau nama klien")
