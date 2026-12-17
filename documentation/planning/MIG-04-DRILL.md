@@ -14,6 +14,8 @@ Database baru dibuat dengan `bootstrap.sql -v standalone=true`, lalu `migrate`, 
 | Key dengan toolset `toolbox` saja | Ditolak: `job_list` tidak tersedia |
 | `manage.py db-check` | Lulus setelah pemeriksaan grant tabel Dashboard dilewati pada mode standalone |
 
+Pemeriksaan ini terotomasi di `tests/integration/test_standalone.py` dan `tests/unit/test_standalone_worker.py`.
+
 Toolset yang aktif pada standalone (`toolbox`, `data`, `job`, `gateway` bila `STANDALONE_GATEWAY=true`) tidak membaca tabel Dashboard.
 
 ## Prosedur cutover yang dilatih (MIG-04)
@@ -24,6 +26,8 @@ Toolset yang aktif pada standalone (`toolbox`, `data`, `job`, `gateway` bila `ST
 4. Rekonsiliasi per tabel skema `mcp`: jumlah baris dan `md5(string_agg(t::text ORDER BY t::text))` pada kedua database harus sama.
 5. Jalankan `manage.py db-check`, server, dan worker terhadap target dengan `MCP_KEY_PEPPER` yang sama, lalu jalankan `scripts/smoke_dashboard.cjs` dengan key klien lama.
 6. Rollback: hentikan target, jalankan kembali terhadap database asal, ulangi smoke.
+
+Langkah 2–4 dijalankan oleh `scripts/drill_restore.py --source <asal> --target <tujuan> [--standalone]`. Skrip keluar dengan kode 1 bila ada tabel yang tidak cocok dan mencetak status `jobs` serta `webhook_outbox` pada kedua sisi.
 
 ## Hasil
 
