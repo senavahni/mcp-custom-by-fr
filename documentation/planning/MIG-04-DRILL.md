@@ -40,6 +40,6 @@ Langkah 2–4 dijalankan oleh `scripts/drill_restore.py --source <asal> --target
 
 ## Belum tercakup
 
-- Pembacaan langsung tabel Dashboard masih dipakai toolset `db`, `kb`, `task`, `tpl`, dan sinkron KB (`mcp_marketing/models/dashboard.py`). Pada mode terintegrasi, akses ini perlu diganti dengan API Dashboard. Pekerjaan itu melibatkan repo Dashboard.
+- Pembacaan langsung tabel Dashboard masih dipakai toolset `db`, `kb`, `task`, `tpl`, dan sinkron KB (`mcp_marketing/models/dashboard.py`). Pada mode terintegrasi, akses ini perlu diganti dengan API Dashboard. Kebutuhan endpoint dan urutan migrasinya ada di [DASHBOARD-READ-API](DASHBOARD-READ-API.md).
 - `webhook_outbox` kosong pada latihan ini karena outbox tidak aktif pada standalone. Rekonsiliasi outbox perlu diulang pada salinan instalasi terintegrasi.
 - Ulangi latihan di staging dengan salinan data produksi sebelum cutover.
