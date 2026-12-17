@@ -35,8 +35,8 @@ def default_registry(*, standalone: bool = False) -> HandlerRegistry:
         UsageRollupHandler(),
     )
     if standalone:
-        for handler in maintenance:
-            registry.register(handler)
+        for maintenance_handler in maintenance:
+            registry.register(maintenance_handler)
         return registry
     handlers = (
         *maintenance,
