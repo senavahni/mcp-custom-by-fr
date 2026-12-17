@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -56,8 +57,20 @@ async def monthly_usage(session: AsyncSession, month: str) -> list[ToolUsage]:
         .group_by(UsageDaily.tool)
         .order_by(UsageDaily.tool)
     )
-    rows = (await session.execute(stmt)).all()
-    return [ToolUsage(row[0], *(int(v) for v in row[1:7]), Decimal(row[7])) for row in rows]
+    rows: list[tuple[Any, ...]] = [tuple(row) for row in (await session.execute(stmt)).all()]
+    return [
+        ToolUsage(
+            tool=str(row[0]),
+            calls=int(row[1]),
+            errors=int(row[2]),
+            cache_hits=int(row[3]),
+            output_tokens=int(row[4]),
+            baseline_tokens=int(row[5]),
+            llm_tokens=int(row[6]),
+            cost_usd=Decimal(str(row[7])),
+        )
+        for row in rows
+    ]
 
 
 def render_markdown(month: str, usage: list[ToolUsage]) -> str:
