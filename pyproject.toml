@@ -59,3 +59,7 @@ disallow_untyped_defs = true
 omit = ["tests/*", "migrations/*"]
 # SQLAlchemy async berjalan di greenlet; tanpa ini baris setelah `await session…` tidak tercatat
 concurrency = ["greenlet", "thread"]
+
+[tool.coverage.report]
+# aturan proyek: minimal 80% (unit + integration, lihat .github/workflows/ci.yml)
+fail_under = 80

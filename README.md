@@ -67,6 +67,7 @@ Tanpa model sentimen lokal, `sentiment_analyze` memakai LLM `fast` untuk semua t
 | Perintah | Fungsi |
 |---|---|
 | `scripts\check.bat` | ruff, format, mypy, unit test, secret scan |
+| `scripts\test.bat -m "not browser and not live and not contract and not eval" --cov=mcp_marketing` | Seluruh unit dan integration dengan coverage; gagal bila di bawah 80% (sama dengan CI) |
 | `scripts\test.bat -m integration` | test integrasi PostgreSQL (butuh `TEST_ADMIN_DATABASE_URL` superuser; membuat ulang DB `marketing_dashboard_test` dan role `mcp_owner_test`/`mcp_app_test`) |
 | `scripts\test.bat -m contract` | fixture kontrak divalidasi dengan Zod asli Dashboard (butuh `node` + build `dist/` Dashboard) |
 | `python scripts\export_contract_fixtures.py` | bangkitkan ulang fixture kontrak |
