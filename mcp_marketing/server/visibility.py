@@ -33,14 +33,18 @@ def parse_toolsets(raw: str | None) -> frozenset[str] | None:
     return frozenset(t.strip() for t in raw.split(",") if t.strip())
 
 
-def toolset_enabled(toolset: str, settings: Settings) -> bool:
-    return not settings.standalone or toolset in {"toolbox", "data", "job"}
+def tool_enabled(spec: ToolSpec, settings: Settings) -> bool:
+    if not settings.standalone:
+        return True
+    if spec.requires_gateway and not settings.standalone_gateway:
+        return False
+    return spec.standalone or spec.toolset in {"toolbox", "data", "job"}
 
 
 def is_visible(
     spec: ToolSpec, client: ClientIdentity, settings: Settings, narrow: frozenset[str] | None = None
 ) -> bool:
-    if not toolset_enabled(spec.toolset, settings):
+    if not tool_enabled(spec, settings):
         return False
     if spec.agent_only or (spec.dev_only and not settings.enable_dev_tools):
         return False

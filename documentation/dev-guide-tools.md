@@ -76,3 +76,13 @@ async def demo_posts(inp: PostsIn, ctx: ToolContext) -> dict[str, Any]:
 - Input & output model Pydantic; deskripsi ≤ 300 char, summary ≤ 80 char (`tests/unit/test_registry.py`).
 - Unit test: sukses, validasi gagal, error upstream; output `concise` ≤ 1.500 token.
 - Contoh pemakaian ditambahkan di `MCP_SPEC.md`; env baru di `.env.example` + ARCHITECTURE §8.
+## Menambah kemampuan pada instalasi standalone
+
+1. Tentukan siapa pemanggilnya dan toolset yang akan diberikan ke key klien itu. Deklarasikan skema input dan output di modul Python. Tandai handler yang bisa berjalan dengan database MCP saja memakai `standalone=True`.
+2. Untuk tool yang menggunakan model, tambahkan `requires_gateway=True`. Pakai `ctx.services.llm`, teruskan `ctx.budget`, lalu catat token aktual pada konteks. Contoh lengkap ada di `mcp_marketing/tools/gateway.py`.
+3. Tambahkan modul ke `TOOL_MODULES` di `mcp_marketing/tools/__init__.py`. Uji discovery, panggilan yang berhasil, penolakan key tanpa izin, dan perilaku saat integrasi mati.
+4. Untuk instruksi kerja Codex, buat `.codex/skills/<nama>/SKILL.md` dengan front matter `name` dan `description`. Isi tujuan, kapan dipakai, langkah, serta cara memeriksa hasil. Contoh di repo ini adalah `.codex/skills/graphify/SKILL.md`. Untuk perilaku agen Dashboard, ubah profil dan batas toolset melalui konsol instalasi terintegrasi.
+
+### Model dari llm-genai
+
+Aktifkan `STANDALONE_GATEWAY=true` bersama `STANDALONE=true`, arahkan `LLM_GATEWAY_URL` ke endpoint v1 dan isi `LLM_GATEWAY_API_KEY`. Berikan toolset `gateway` hanya pada klien yang membutuhkan inferensi. Panggil `gateway_models`, lalu kirim `{"model":"<id dari katalog>","prompt":"Ringkas temuan ini ..."}` ke `gateway_chat`. Model yang dapat dipakai mengikuti izin kredensial Gateway.

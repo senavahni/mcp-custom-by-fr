@@ -42,6 +42,8 @@ class ToolSpec:
     drop_first: tuple[str, ...] = ()
     # tool yang hanya untuk agent runtime (run_id disuntik) tidak tampil ke klien eksternal
     agent_only: bool = False
+    standalone: bool = False
+    requires_gateway: bool = False
     dev_only: bool = False
     # output dibaca mesin (Dashboard), bukan LLM: tanpa kompaksi T1, auto-handle T2, atau
     # penimpaan field `cost` — bentuknya kontrak tetap (toolset `intel`, kontrak 1.2)

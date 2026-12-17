@@ -4,6 +4,7 @@ import importlib
 
 TOOL_MODULES = (
     "toolbox",
+    "gateway",
     "data",
     "job",
     "pm",
