@@ -1,0 +1,30 @@
+[
+  {
+    "id": "PYSEC-2026-4403",
+    "package": "orjson",
+    "aliases": ["GHSA-8w9h-qcf8-jg86", "CVE-2026-111182"],
+    "reason": "Tidak ada versi perbaikan; 3.13.0 adalah rilis terbaru di PyPI per 2026-12-17. orjson.loads hanya menerima JSON dari Gateway, Dashboard, dan DB MCP, bukan input bebas dari internet.",
+    "review_by": "2027-01-31"
+  },
+  {
+    "id": "PYSEC-2026-4404",
+    "package": "orjson",
+    "aliases": ["GHSA-gxwc-9pfr-x84p", "CVE-2026-111186"],
+    "reason": "Tidak ada versi perbaikan; 3.13.0 adalah rilis terbaru di PyPI per 2026-12-17. Serializer dipakai untuk payload yang dibentuk MCP sendiri.",
+    "review_by": "2027-01-31"
+  },
+  {
+    "id": "PYSEC-2026-4405",
+    "package": "orjson",
+    "aliases": ["GHSA-xx49-6mph-j9xm", "CVE-2026-111189"],
+    "reason": "Tidak ada versi perbaikan; 3.13.0 adalah rilis terbaru di PyPI per 2026-12-17. orjson.loads hanya menerima JSON dari Gateway, Dashboard, dan DB MCP.",
+    "review_by": "2027-01-31"
+  },
+  {
+    "id": "PYSEC-2026-4406",
+    "package": "orjson",
+    "aliases": ["GHSA-x24x-6cph-g679", "CVE-2026-120506"],
+    "reason": "Tidak ada versi perbaikan; 3.13.0 adalah rilis terbaru di PyPI per 2026-12-17. Serializer dipakai untuk payload yang dibentuk MCP sendiri.",
+    "review_by": "2027-01-31"
+  }
+]

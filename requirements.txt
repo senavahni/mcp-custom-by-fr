@@ -40,3 +40,4 @@ ruff>=0.6
 mypy>=1.10
 freezegun>=1.5
 types-PyYAML
+pip-audit>=2.7  # scripts/dep_audit.py; dilewati bila tidak terpasang
