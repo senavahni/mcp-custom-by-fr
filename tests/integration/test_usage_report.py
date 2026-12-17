@@ -40,7 +40,7 @@ async def test_monthly_usage_sums_clients_and_excludes_other_months(clean_db: Da
         )
     async with clean_db.session() as session:
         usage = await monthly_usage(session, "2026-11")
-    by_tool = {u.tool: u for u in usage}
+    by_tool = {u.key: u for u in usage}
     assert set(by_tool) == {"data_get", "kb_search"}
     assert by_tool["data_get"].calls == 5
     assert by_tool["data_get"].baseline_tokens == 600

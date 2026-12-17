@@ -3,11 +3,11 @@ from decimal import Decimal
 
 import pytest
 
-from mcp_marketing.services.usage_report import ToolUsage, month_range, render_markdown
+from mcp_marketing.services.usage_report import UsageTotals, month_range, render_markdown
 
 
-def _usage(tool: str, *, baseline: int, output: int, llm: int = 0) -> ToolUsage:
-    return ToolUsage(tool, 10, 1, 4, output, baseline, llm, Decimal("0.25"))
+def _usage(tool: str, *, baseline: int, output: int, llm: int = 0) -> UsageTotals:
+    return UsageTotals(tool, 10, 1, 4, output, baseline, llm, Decimal("0.25"))
 
 
 @pytest.mark.parametrize(

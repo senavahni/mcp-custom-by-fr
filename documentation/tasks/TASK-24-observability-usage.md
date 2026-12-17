@@ -39,7 +39,7 @@ Operator dapat mengetahui apakah MCP sehat, berapa token/biaya yang dipakai per 
 ## Checklist Implementasi
 - [x] Endpoint health live/ready.
 - [ ] Semua metrics di atas + registrasi di pipeline/worker/outbox.
-- [ ] Rollup + endpoint usage/savings/runs.
+- [x] Rollup + endpoint usage/savings/runs.
 - [x] CLI `usage-report`.
 - [x] Warning operasional.
 - [x] `docs/operations.md#monitoring` (contoh query PromQL & panel Grafana opsional).
@@ -65,4 +65,5 @@ Operator dapat mengetahui apakah MCP sehat, berapa token/biaya yang dipakai per 
 - Selesai: `/health/live`, `/health/ready` dengan status `ok|degraded|down` dan cek worker (tabel `mcp.worker_heartbeats`, migrasi 0009), outbox, Gateway, Dashboard (`mcp_marketing/server/readiness.py`, `tests/integration/test_readiness.py`), `/metrics` (9 metrik di `core/metrics.py`), rollup `usage_daily`, CLI `manage.py usage-report`, bagian monitoring di `documentation/operations.md`, `fail_under = 80` coverage di CI.
 - Metrik tambahan: `mcp_tool_cache_hits_total`, `mcp_llm_latency_seconds{purpose}`, `mcp_llm_errors_total{code}`, `mcp_runs_active`, `mcp_job_duration_seconds`, gauge `mcp_jobs_queued{kind,status}` (bukan `mcp_jobs`, karena nama itu bentrok dengan counter `mcp_jobs_total`), dan `mcp_jobs_total` kini memakai status akhir sebenarnya. Worker membuka `/metrics` di `WORKER_METRICS_PORT` (default 4101). Label LLM memakai `purpose`, bukan `route`, agar jumlah seri tetap kecil. `mcp_external_units_total` dan `mcp_browser_profiles_locked` belum dibuat.
 - Warning operasional: job `ops_watch` tiap 15 menit (`mcp_marketing/services/ops_watch.py`) untuk outbox, cache miss, job gagal berulang, dan Gateway; pipeline menulis `tool.output_hard_truncated`. Instalasi lama perlu `manage.py seed` sekali agar jadwal `ops_watch` terbuat.
-- Belum: endpoint `/admin/usage`, `/admin/savings`, `/admin/runs/{id}`; korelasi `request_id` lintas Gateway dan Dashboard belum diverifikasi.
+- Endpoint admin `/admin/usage` (`group_by=tool|client|day`; agen tercakup lewat `client` karena tiap agen memakai key sendiri), `/admin/savings`, `/admin/runs/{id}` di `mcp_marketing/server/admin_usage.py`, tersedia juga di mode standalone. Kolom `external_units` belum ditampilkan.
+- Belum: korelasi `request_id` lintas Gateway dan Dashboard belum diverifikasi.

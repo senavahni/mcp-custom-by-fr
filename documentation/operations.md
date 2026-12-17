@@ -112,6 +112,14 @@ scripts\conda-run.bat python scripts\manage.py usage-report --month 2026-11 > la
 
 Angka laporan berasal dari `mcp.usage_daily` yang diisi job `usage_rollup` tiap 10 menit.
 
+Data yang sama tersedia lewat endpoint admin (key `is_admin`, di mode standalone maupun terintegrasi). Rentang tanggal inklusif dalam zona `TIMEZONE`; default 30 hari terakhir, maksimal 366 hari.
+
+| Endpoint | Isi |
+|---|---|
+| `GET /admin/usage?since=2026-11-01&until=2026-11-30&group_by=tool` | Panggilan, error rate, cache hit rate, token output/LLM, biaya, dan penghematan per `tool`, `client`, atau `day`, plus total |
+| `GET /admin/savings?since&until` | Per tool: `baseline_tokens`, `used_tokens`, `saved_tokens`, `savings_pct`, plus total |
+| `GET /admin/runs/{run_id}` | Status run, token terpakai, dan tiap langkah (peran, tool, token, isi) untuk menelusuri perilaku agen |
+
 ## Rotasi secret
 
 | Secret | Langkah |

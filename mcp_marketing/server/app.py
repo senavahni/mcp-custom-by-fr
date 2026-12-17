@@ -16,6 +16,7 @@ from starlette.types import ASGIApp
 from mcp_marketing.core.logging import get_logger
 from mcp_marketing.server.admin import build_admin_routes, health_payload
 from mcp_marketing.server.admin_console import build_console_admin_routes
+from mcp_marketing.server.admin_usage import build_usage_routes
 from mcp_marketing.server.auth import Authenticator
 from mcp_marketing.server.console import build_console_routes
 from mcp_marketing.server.mcp_server import build_mcp_server
@@ -77,6 +78,7 @@ def build_asgi_app(
                 if not services.settings.standalone
                 else []
             ),
+            *build_usage_routes(services),
             *(
                 build_console_admin_routes(services, authenticator)
                 if not services.settings.standalone
