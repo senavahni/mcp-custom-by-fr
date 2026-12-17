@@ -22,7 +22,7 @@ from mcp_marketing.worker.scheduler import Scheduler  # noqa: E402
 async def run() -> None:
     settings = get_settings()
     configure_logging(settings.log_level, settings.log_dir)
-    browser = check_versions(settings)
+    browser = check_versions(settings) if not settings.standalone else {"ok": True}
     if not browser["ok"]:
         # job non-browser tetap jalan; job browser akan gagal dengan pesan yang sama
         get_logger("worker").critical("browser.not_ready", **browser)
@@ -33,7 +33,7 @@ async def run() -> None:
     except ConfigError:
         await close_services(services)
         raise
-    registry = default_registry()
+    registry = default_registry(standalone=settings.standalone)
     assert services.jobs is not None
     services.jobs.estimator = registry
     worker = Worker(

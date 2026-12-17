@@ -31,6 +31,7 @@ from mcp_marketing.schemas.common import JobAccepted
 from mcp_marketing.server.auth import Authenticator, ClientIdentity
 from mcp_marketing.server.registry import ToolContext, ToolSpec, get_tool
 from mcp_marketing.server.services import Services
+from mcp_marketing.server.visibility import toolset_enabled
 from mcp_marketing.services.results.cache import tool_cache_key
 from mcp_marketing.services.results.compact import CONCISE_ITEMS, compact
 from mcp_marketing.services.results.result_store import Owner
@@ -117,6 +118,8 @@ class ToolPipeline:
         ):
             try:
                 spec = self._authorize(spec, name, client, internal, allowed)
+                if not toolset_enabled(spec.toolset, self.services.settings):
+                    raise Forbidden(f"Toolset {spec.toolset} dinonaktifkan")
                 if not internal and self.auth is not None:
                     self.auth.check_rate(client)
                 try:

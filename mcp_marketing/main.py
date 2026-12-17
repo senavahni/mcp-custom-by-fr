@@ -49,13 +49,17 @@ def build_services(settings: Settings) -> Services:
         cache=cache,
         budgets=db_budget_manager(db, settings.timezone),
     )
-    services.llm = GatewayClient(settings, db=db, cache=cache)
-    services.agent_api = AgentApiClient(settings, http)
-    services.service_api = DashboardServiceApi(settings, http)
-    services.outbox = Outbox(db, http, settings)
+    if not settings.standalone or settings.standalone_gateway:
+        services.llm = GatewayClient(settings, db=db, cache=cache)
+    if not settings.standalone:
+        services.agent_api = AgentApiClient(settings, http)
+        services.service_api = DashboardServiceApi(settings, http)
+        services.outbox = Outbox(db, http, settings)
     # estimator = handler bawaan: estimasi waktu/biaya tampil di JobAccepted sebelum job berjalan
     services.jobs = JobQueue(
-        db, default_timeout_s=settings.worker.job_default_timeout_s, estimator=default_registry()
+        db,
+        default_timeout_s=settings.worker.job_default_timeout_s,
+        estimator=default_registry(standalone=settings.standalone),
     )
     return services
 
@@ -84,6 +88,12 @@ def create_app(settings: Settings | None = None) -> Any:
     @contextlib.asynccontextmanager
     async def lifespan_extra() -> AsyncIterator[None]:
         await check_pgvector(services)
+        if settings.standalone:
+            try:
+                yield
+            finally:
+                await close_services(services)
+            return
         pipeline = services.extras["pipeline"]
         runtime = AgentRuntime(services, pipeline)
         services.runtime = runtime

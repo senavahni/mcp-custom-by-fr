@@ -72,10 +72,18 @@ def build_asgi_app(
             Route("/health/live", live, methods=["GET"]),
             Route("/health/ready", ready, methods=["GET"]),
             Route("/metrics", metrics, methods=["GET"]),
-            *build_admin_routes(services, authenticator),
-            *build_console_admin_routes(services, authenticator),
-            *build_console_routes(),
-            *build_upload_routes(services),
+            *(
+                build_admin_routes(services, authenticator)
+                if not services.settings.standalone
+                else []
+            ),
+            *(
+                build_console_admin_routes(services, authenticator)
+                if not services.settings.standalone
+                else []
+            ),
+            *(build_console_routes() if not services.settings.standalone else []),
+            *(build_upload_routes(services) if not services.settings.standalone else []),
             Mount("/mcp", app=StreamableHTTPASGIApp(manager)),
         ],
         lifespan=lifespan,

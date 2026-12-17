@@ -24,15 +24,22 @@ from mcp_marketing.worker.handlers.web import (
 )
 
 
-def default_registry() -> HandlerRegistry:
+def default_registry(*, standalone: bool = False) -> HandlerRegistry:
     # impor di sini: pipeline intel mengimpor submodul handler (hindari impor melingkar paket)
     from mcp_marketing.services.intel.pipeline import IntelPipelineHandler
 
     registry = HandlerRegistry()
-    handlers = (
+    maintenance = (
         CacheCleanupHandler(),
         RetentionHandler(),
         UsageRollupHandler(),
+    )
+    if standalone:
+        for handler in maintenance:
+            registry.register(handler)
+        return registry
+    handlers = (
+        *maintenance,
         WebScrapeHandler(),
         WebCrawlHandler(),
         WebExtractHandler(),

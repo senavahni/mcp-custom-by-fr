@@ -214,6 +214,8 @@ class NlpSettings(_Group):
 
 class Settings(_Group):
     app_env: Literal["dev", "test", "staging", "prod"] = "dev"
+    standalone: bool = False
+    standalone_gateway: bool = False
     app_host: str = "127.0.0.1"
     app_port: int = Field(default=4100, ge=1, le=65535)
     log_level: str = "INFO"
@@ -291,6 +293,11 @@ class Settings(_Group):
                 raise ValueError(f"MCP_SECRET_KEY harus {SECRET_KEY_BYTES} byte dalam base64")
         if self.app_env in ("prod", "staging"):
             placeholders = sorted(_placeholder_vars(self))
+            if self.standalone:
+                unused = {"MCP_SERVER_API_KEY", "MCP_WEBHOOK_SECRET", "MCP_SERVICE_TOKEN"}
+                if not self.standalone_gateway:
+                    unused.add("LLM_GATEWAY_API_KEY")
+                placeholders = [key for key in placeholders if key not in unused]
             if placeholders:
                 raise ValueError(
                     f"APP_ENV={self.app_env} tetapi masih bernilai {PLACEHOLDER}: "

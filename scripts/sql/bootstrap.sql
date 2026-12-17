@@ -42,6 +42,13 @@ ALTER DEFAULT PRIVILEGES FOR ROLE :"owner_role" IN SCHEMA mcp
 ALTER DEFAULT PRIVILEGES FOR ROLE :"owner_role" IN SCHEMA mcp
   GRANT USAGE, SELECT ON SEQUENCES TO :"app_role";
 
+\if :{?standalone}
+\else
+  \set standalone false
+\endif
+\if :standalone
+\echo Bootstrap standalone
+\else
 -- Akses baca ke data Dashboard (schema public), berkolom
 GRANT USAGE ON SCHEMA public TO :"app_role";
 GRANT SELECT (id, username, display_name, avatar_url, is_active) ON public.users TO :"app_role";
@@ -49,6 +56,8 @@ GRANT SELECT ON public.workspaces, public.workspace_members, public.agents, publ
                public.tasks, public.document_blocks, public.comments, public.activity_logs,
                public.agent_runs TO :"app_role";
 -- TIDAK diberikan: refresh_tokens, notifications, mcp_webhook_events, users.email, users.password_hash
+
+\endif
 
 ALTER ROLE :"app_role" IN DATABASE :"DBNAME" SET search_path = mcp, public;
 ALTER ROLE :"app_role" SET statement_timeout = '30s';

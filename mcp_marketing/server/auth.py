@@ -102,7 +102,7 @@ class Authenticator:
         if not token:
             return None
         server_key = self.settings.dashboard.mcp_server_api_key.get_secret_value()
-        if crypto.constant_time_eq(token, server_key):
+        if not self.settings.standalone and crypto.constant_time_eq(token, server_key):
             return await self._dashboard_identity()
         prefix = crypto.parse_client_key(token)
         if prefix is None:
