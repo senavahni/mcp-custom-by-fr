@@ -243,6 +243,16 @@ CREATE TABLE mcp.schedules (
   last_run_at timestamptz,
   next_run_at timestamptz
 );
+
+-- 0009: satu baris per proses worker, diperbarui tiap 15 s, dihapus saat stop rapi;
+-- dibaca /health/ready (worker hidup = beat_at ≤ 60 s)
+CREATE TABLE mcp.worker_heartbeats (
+  worker_id   varchar(64)  PRIMARY KEY,
+  kinds       text[]       NOT NULL DEFAULT '{}',
+  running     smallint     NOT NULL DEFAULT 0 CHECK (running >= 0),
+  started_at  timestamptz  NOT NULL DEFAULT now(),
+  beat_at     timestamptz  NOT NULL DEFAULT now()
+);
 ```
 
 ### 4.3 Agent run & outbox (kontrak Dashboard)

@@ -32,10 +32,25 @@ GRANT SELECT ON public.<tabel_baru> TO mcp_app;          -- atau GRANT SELECT (k
 | Hal | Perintah / lokasi |
 |---|---|
 | Start | `scripts\start-server.bat` (uvicorn `:4100`, graceful 25 s) |
-| Health | `GET /health/live`, `GET /health/ready` (DB + flag `vector`) |
+| Health | `GET /health/live`; `GET /health/ready` → `ok`, `degraded`, atau `down` (lihat di bawah) |
 | Metrics | `GET /metrics` (tool latency, webhook, outbox pending, runs, token LLM) |
 | Log | stdout + `logs\mcp-YYYY-MM-DD.log` (JSON, 14 file, secret disamarkan) |
 | Klien | `manage.py create-client / list-clients / revoke-client / rotate-client` atau `/admin/clients` (key admin) |
+
+`/health/ready` memberi `status` dan `checks`:
+
+| Status | HTTP | Arti |
+|---|---|---|
+| `ok` | 200 | Semua cek lulus |
+| `degraded` | 200 | Server melayani, tetapi `degraded` menyebut cek yang gagal (lihat tabel berikut) |
+| `down` | 503 | Database tidak bisa dihubungi |
+
+| Cek | Gagal bila | Langkah |
+|---|---|---|
+| `worker` | Tidak ada worker dengan heartbeat ≤ 60 s (`mcp.worker_heartbeats`) | Jalankan `scripts\start-worker.bat`; lihat log worker |
+| `outbox` | Lebih dari 50 event `pending` | Lihat bagian Outbox webhook |
+| `gateway` | `GET /v1/models` ke LLM Gateway gagal atau lewat 3 s (hasil di-cache 30 s) | Cek Gateway llm-genai dan `LLM_GATEWAY_API_KEY` |
+| `dashboard` | `GET /health` Dashboard bukan 200 (hanya mode terintegrasi; cache 30 s) | Cek proses Dashboard dan `DASHBOARD_API_URL` |
 
 Pencabutan key efektif ≤ 60 detik (cache auth). Proses server juga menjalankan **outbox sender**
 (webhook ke Dashboard) dan **run supervisor** (timeout run > `AGENT_RUN_TIMEOUT_MINUTES`, melanjutkan run
@@ -67,7 +82,7 @@ Event dikirim berurutan per run. `401` = secret/jam salah (cek `MCP_WEBHOOK_SECR
 
 | Sinyal | Sumber | Ambang perhatian |
 |---|---|---|
-| Kesiapan | `python scripts\healthcheck.py` (exit 0/1) atau `GET /health/ready` | Bukan 200 |
+| Kesiapan | `python scripts\healthcheck.py` (exit 0 hanya bila `ok`) atau `GET /health/ready` | `degraded` atau `down` |
 | Error tool | `mcp_tool_calls_total{status!="ok"}` | Rasio error naik tajam |
 | Latensi tool | `mcp_tool_latency_seconds` (histogram) | p95 > 5 s untuk tool baca |
 | Token LLM | `mcp_llm_tokens_total{purpose,kind}` | Lonjakan dibanding hari biasa |

@@ -25,6 +25,7 @@ from mcp_marketing.server.middleware import (
     RequestContextMiddleware,
 )
 from mcp_marketing.server.pipeline import ToolPipeline
+from mcp_marketing.server.readiness import Readiness
 from mcp_marketing.server.services import Services
 from mcp_marketing.server.uploads import build_upload_routes
 from mcp_marketing.tools import load_all
@@ -47,12 +48,11 @@ def build_asgi_app(
     async def live(request: Request) -> Response:
         return JSONResponse(health_payload(True))
 
+    readiness = Readiness(services)
+
     async def ready(request: Request) -> Response:
-        try:
-            db = await services.db.health()
-        except Exception as exc:  # noqa: BLE001 - laporkan sebagai tidak siap
-            return JSONResponse(health_payload(False, db=False, error=type(exc).__name__), 503)
-        return JSONResponse(health_payload(True, **db))
+        status_code, body = await readiness.check()
+        return JSONResponse(body, status_code)
 
     async def metrics(request: Request) -> Response:
         return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)

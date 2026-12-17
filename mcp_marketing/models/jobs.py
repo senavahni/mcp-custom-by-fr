@@ -46,6 +46,18 @@ class Job(Base):
     message: Mapped[str | None] = mapped_column(String(300))
 
 
+class WorkerHeartbeat(Base):
+    """Satu baris per proses worker; dibaca `/health/ready` (TASK-24)."""
+
+    __tablename__ = "worker_heartbeats"
+
+    worker_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    kinds: Mapped[list[str]] = mapped_column(server_default="{}")
+    running: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    started_at: Mapped[datetime] = ts_default()
+    beat_at: Mapped[datetime] = ts_default()
+
+
 class Schedule(Base):
     __tablename__ = "schedules"
 

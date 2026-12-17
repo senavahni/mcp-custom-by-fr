@@ -23,7 +23,7 @@ from mcp_marketing.models import (  # noqa: F401
 from mcp_marketing.models.base import Base
 from mcp_marketing.models.clients import ApiClient
 from mcp_marketing.models.intel import IntelJob
-from mcp_marketing.models.jobs import Job, Schedule
+from mcp_marketing.models.jobs import Job, Schedule, WorkerHeartbeat
 from mcp_marketing.models.llm_credentials import LlmCredential
 from mcp_marketing.models.results import ResultItem, ResultSet
 from mcp_marketing.models.runs import AgentDoctrine, AgentProfile, Run, RunStep, WebhookOutbox
@@ -47,4 +47,5 @@ __all__ = [
     "ToolCall",
     "UsageDaily",
     "WebhookOutbox",
+    "WorkerHeartbeat",
 ]

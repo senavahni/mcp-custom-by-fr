@@ -15,7 +15,7 @@ Operator dapat mengetahui apakah MCP sehat, berapa token/biaya yang dipakai per 
 
 ### Health
 - `GET /health/live` → 200 bila proses hidup.
-- `GET /health/ready` → cek DB (`SELECT 1` + ekstensi vector), Gateway (`GET /v1/models` cache 30 s), Dashboard (`GET /api/v1/health` cache 30 s), worker heartbeat (≤ 60 s), outbox backlog; respons `{status: ok|degraded|down, checks{…}}`; `down` hanya bila DB gagal.
+- `GET /health/ready` → cek DB (`SELECT 1` + ekstensi vector), Gateway (`GET /v1/models` cache 30 s), Dashboard (`GET /health` di luar prefix `/api/v1`, cache 30 s), worker heartbeat (≤ 60 s), outbox backlog; respons `{status: ok|degraded|down, checks{…}}`; `down` hanya bila DB gagal.
 
 ### Metrics Prometheus (`/metrics`, opsional basic auth)
 - `mcp_tool_calls_total{tool,status}`, `mcp_tool_latency_seconds{tool}` (histogram), `mcp_tool_output_tokens{tool}` (histogram), `mcp_tool_cache_hits_total{tool}`.
@@ -37,7 +37,7 @@ Operator dapat mengetahui apakah MCP sehat, berapa token/biaya yang dipakai per 
 - Korelasi: `request_id` MCP dikirim ke Gateway (`X-Request-Id`) dan Dashboard → bisa ditelusuri lintas 3 sistem.
 
 ## Checklist Implementasi
-- [ ] Endpoint health live/ready.
+- [x] Endpoint health live/ready.
 - [ ] Semua metrics di atas + registrasi di pipeline/worker/outbox.
 - [ ] Rollup + endpoint usage/savings/runs.
 - [x] CLI `usage-report`.
@@ -62,5 +62,5 @@ Operator dapat mengetahui apakah MCP sehat, berapa token/biaya yang dipakai per 
 
 ## Status verifikasi — 2026-12-17
 
-- Selesai: `/health/live`, `/health/ready` (cek DB dan vector), `/metrics` (9 metrik di `core/metrics.py`), rollup `usage_daily`, CLI `manage.py usage-report`, bagian monitoring di `documentation/operations.md`.
-- Belum: status `degraded` dan cek Gateway/worker/outbox di `/health/ready`; metrik cache hit, latensi/error LLM, gauge job, `runs_active`; endpoint `/admin/usage`, `/admin/savings`, `/admin/runs/{id}`; warning cache-miss dan Gateway degraded; endpoint metrik worker; `fail_under` coverage.
+- Selesai: `/health/live`, `/health/ready` dengan status `ok|degraded|down` dan cek worker (tabel `mcp.worker_heartbeats`, migrasi 0009), outbox, Gateway, Dashboard (`mcp_marketing/server/readiness.py`, `tests/integration/test_readiness.py`), `/metrics` (9 metrik di `core/metrics.py`), rollup `usage_daily`, CLI `manage.py usage-report`, bagian monitoring di `documentation/operations.md`, `fail_under = 80` coverage di CI.
+- Belum: metrik cache hit, latensi/error LLM, gauge job, `runs_active`; endpoint `/admin/usage`, `/admin/savings`, `/admin/runs/{id}`; warning cache-miss dan Gateway degraded; endpoint metrik worker.

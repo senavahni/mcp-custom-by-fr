@@ -79,6 +79,11 @@ class Worker:
             while not self._stop.is_set():
                 t = loop.time()
                 if t >= next_reap:
+                    await self._safe(
+                        self.queue.worker_beat(
+                            self.worker_id, self.registry.kinds(), len(self._running)
+                        )
+                    )
                     await self._safe(self.queue.reap())
                     next_reap = t + REAP_EVERY_S
                 if self.scheduler is not None and t >= next_schedule:
@@ -118,6 +123,7 @@ class Worker:
             await asyncio.gather(*pending, return_exceptions=True)
         if self.executor is not None:
             self.executor.shutdown(wait=False, cancel_futures=True)
+        await self._safe(self.queue.worker_gone(self.worker_id))
         log.info("worker.stopped", worker_id=self.worker_id)
 
     @staticmethod

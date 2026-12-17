@@ -183,6 +183,26 @@ class JobQueue:
             )
         return bool(result.rowcount)  # type: ignore[attr-defined]
 
+    async def worker_beat(self, worker_id: str, kinds: list[str], running: int) -> None:
+        """Tandai proses worker hidup (dibaca `/health/ready`), juga saat sedang menganggur."""
+        sql = text(
+            """
+            INSERT INTO mcp.worker_heartbeats (worker_id, kinds, running)
+            VALUES (:w, :kinds, :running)
+            ON CONFLICT (worker_id) DO UPDATE
+              SET kinds = EXCLUDED.kinds, running = EXCLUDED.running, beat_at = now()
+            """
+        )
+        async with self.db.session() as session:
+            await session.execute(sql, {"w": worker_id, "kinds": kinds, "running": running})
+
+    async def worker_gone(self, worker_id: str) -> None:
+        """Hapus heartbeat saat worker berhenti dengan rapi."""
+        async with self.db.session() as session:
+            await session.execute(
+                text("DELETE FROM mcp.worker_heartbeats WHERE worker_id = :w"), {"w": worker_id}
+            )
+
     async def reap(self, stale_after_s: int = STALE_HEARTBEAT_S) -> int:
         """Job `running` tanpa heartbeat -> kembali ke antrean (atau failed bila attempts habis)."""
         sql = text(
