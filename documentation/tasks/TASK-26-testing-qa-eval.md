@@ -50,11 +50,11 @@ Membuktikan bahwa MCP benar (unit/integration), patuh kontrak Dashboard (contrac
 
 ## Checklist Implementasi
 - [x] Fixture DB test (schema Dashboard + mcp) & factory data.
-- [ ] Lengkapi unit/integration yang kurang hingga coverage target.
+- [x] Lengkapi unit/integration yang kurang hingga coverage target.
 - [x] Suite contract + `docs/contract-report.md`.
 - [ ] Suite E2E + UAT + `docs/uat-report.md`.
 - [ ] Harness eval token (tool naif, snapshot data, runner, rubrik) + laporan.
-- [ ] Uji performa ringan (`scripts/bench_tools.py`).
+- [x] Uji performa ringan (`scripts/bench_tools.py`).
 
 ## Acceptance Criteria
 1. Semua suite (unit, integration, browser, contract) hijau pada commit rilis.
@@ -71,4 +71,6 @@ Membuktikan bahwa MCP benar (unit/integration), patuh kontrak Dashboard (contrac
 
 - Selesai: fixture DB integrasi (`tests/integration/conftest.py`); suite kontrak 1.0, Intel 1.2, Intel 1.3 lintas repo (`test_contract.py`, `test_contract_cross_repo.py`) dan `documentation/contract-report.md`. Integration 164+ lulus; unit 737+ lulus.
 - Kontrak Intel 1.3 masih drift dengan Dashboard (xfail ketat), lihat laporan kontrak.
-- Belum: ukur coverage; E2E/UAT dengan sistem nyata dan laporannya; harness eval token; `scripts/bench_tools.py`.
+- Performa: `scripts/bench_tools.py` + `tests/integration/test_bench_tools.py`; lokal overhead pipeline p95 2,6 ms, `data_get` 10.000 baris p95 14 ms, 80 panggilan paralel dari 4 klien 0 error (`documentation/eval/performance.md`).
+- Coverage: CI menjalankan unit + integration dengan `--cov` dan `fail_under = 80` (`pyproject.toml`); suite penuh lokal 90%.
+- Belum: E2E/UAT dengan sistem nyata dan laporannya; harness eval token.
