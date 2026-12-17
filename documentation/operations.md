@@ -62,6 +62,7 @@ aktif setelah restart).
 |---|---|
 | Start/stop | `scripts\start-worker.bat`; Ctrl+C = graceful (job berjalan dikembalikan ke antrean, checkpoint tetap) |
 | Paralel | `WORKER_CONCURRENCY` slot; aman menjalankan > 1 worker (`SKIP LOCKED`) |
+| Metrik | `http://127.0.0.1:4101/metrics` (`WORKER_METRICS_PORT`; worker kedua di host yang sama: set `0` atau port lain) |
 | Job macet | heartbeat 10 s; reaper mengembalikan job `running` tanpa heartbeat > 60 s ke `queued` (atau `failed WORKER_LOST` bila percobaan habis) |
 | Jadwal bawaan | `cache_cleanup` tiap jam, `retention` 02:15, `usage_rollup` tiap 10 menit (zona `TIMEZONE`) |
 | Job gagal | `SELECT id, kind, error FROM mcp.jobs WHERE status = 'failed' ORDER BY finished_at DESC LIMIT 20;` |
@@ -85,10 +86,12 @@ Event dikirim berurutan per run. `401` = secret/jam salah (cek `MCP_WEBHOOK_SECR
 | Kesiapan | `python scripts\healthcheck.py` (exit 0 hanya bila `ok`) atau `GET /health/ready` | `degraded` atau `down` |
 | Error tool | `mcp_tool_calls_total{status!="ok"}` | Rasio error naik tajam |
 | Latensi tool | `mcp_tool_latency_seconds` (histogram) | p95 > 5 s untuk tool baca |
+| Cache tool | `mcp_tool_cache_hits_total{tool}` dibanding `mcp_tool_calls_total{tool}` | Hit rate turun tajam |
 | Token LLM | `mcp_llm_tokens_total{purpose,kind}` | Lonjakan dibanding hari biasa |
+| LLM | `mcp_llm_latency_seconds{purpose}`, `mcp_llm_errors_total{code}` | p95 > 20 s; error (mis. `RATE_LIMITED`) naik |
 | Webhook | `mcp_webhook_sent_total{status}`, `mcp_webhook_latency_seconds`, `mcp_outbox_pending` | Outbox pending > 50 |
-| Run agen | `mcp_runs_total{trigger,status}` | Banyak `failed`/`timeout` |
-| Job | Tabel `mcp.jobs` (worker tidak membuka endpoint metrik) | Job `failed` berulang, `queued` menumpuk |
+| Run agen | `mcp_runs_total{trigger,status}`, `mcp_runs_active` | Banyak `failed`/`timeout` |
+| Job (worker, `http://127.0.0.1:4101/metrics`) | `mcp_jobs_total{kind,status}`, `mcp_job_duration_seconds{kind}`, `mcp_jobs_queued{kind,status}` | `failed` berulang, `queued` terus naik |
 
 Contoh PromQL:
 

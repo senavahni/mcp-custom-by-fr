@@ -25,7 +25,12 @@ from mcp_marketing.core.errors import (
     validation_error_from,
 )
 from mcp_marketing.core.logging import get_logger, redact
-from mcp_marketing.core.metrics import TOOL_CALLS, TOOL_LATENCY, TOOL_OUTPUT_TOKENS
+from mcp_marketing.core.metrics import (
+    TOOL_CACHE_HITS,
+    TOOL_CALLS,
+    TOOL_LATENCY,
+    TOOL_OUTPUT_TOKENS,
+)
 from mcp_marketing.models import ToolCall
 from mcp_marketing.schemas.common import JobAccepted
 from mcp_marketing.server.auth import Authenticator, ClientIdentity
@@ -154,6 +159,8 @@ class ToolPipeline:
             TOOL_CALLS.labels(name, outcome.status).inc()
             TOOL_LATENCY.labels(name).observe(outcome.duration_ms / 1000)
             TOOL_OUTPUT_TOKENS.labels(name).inc(outcome.output_tokens)
+            if outcome.status == "cached":
+                TOOL_CACHE_HITS.labels(name).inc()
             log.info(
                 "tool.call",
                 status=outcome.status,

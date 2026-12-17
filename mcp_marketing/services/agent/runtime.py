@@ -20,7 +20,7 @@ from sqlalchemy import func, select, update
 from mcp_marketing.core import context
 from mcp_marketing.core.errors import BudgetExceeded, RunNotActive, ToolError, to_tool_error
 from mcp_marketing.core.logging import get_logger
-from mcp_marketing.core.metrics import RUNS_TOTAL
+from mcp_marketing.core.metrics import RUNS_ACTIVE, RUNS_TOTAL
 from mcp_marketing.models import AgentDoctrine, AgentProfile, Run
 from mcp_marketing.server.auth import ClientIdentity
 from mcp_marketing.server.pipeline import ToolPipeline
@@ -104,6 +104,7 @@ class AgentRuntime:
         self._tasks: dict[str, asyncio.Task[None]] = {}
         self._cancelled: set[str] = set()
         self._stop = asyncio.Event()
+        RUNS_ACTIVE.set_function(lambda: len(self._tasks))
 
     # ------------------------------------------------------------------ kontrol
     def start(self, run_id: str) -> asyncio.Task[None]:

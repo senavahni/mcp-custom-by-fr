@@ -216,6 +216,7 @@ SOCIAL_RETENTION_DAYS=180
 # ---------- Worker ----------
 WORKER_CONCURRENCY=2
 WORKER_POLL_INTERVAL_MS=500
+WORKER_METRICS_PORT=4101          # /metrics worker di 127.0.0.1; 0 = mati
 JOB_DEFAULT_TIMEOUT_S=1800
 
 # ---------- Browser / Selenium ----------

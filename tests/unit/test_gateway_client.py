@@ -9,6 +9,7 @@ from typing import get_args
 
 import httpx2
 import pytest
+from prometheus_client import REGISTRY
 from pydantic import BaseModel
 
 from mcp_marketing.core.config import get_settings, load_settings
@@ -329,3 +330,26 @@ def test_openai_imported_only_in_gateway_client() -> None:
         )
     ]
     assert offenders == []
+
+
+def _sample(name: str, labels: dict[str, str]) -> float:
+    return REGISTRY.get_sample_value(name, labels) or 0.0
+
+
+async def test_metrics_record_latency_and_errors(client: GatewayClient, gw: FakeGateway) -> None:
+    latency_before = _sample("mcp_llm_latency_seconds_count", {"purpose": "summarize_short"})
+    errors_before = _sample("mcp_llm_errors_total", {"code": "RATE_LIMITED"})
+    gw.on(
+        CHAT,
+        err(429, "rate_limited", {"Retry-After": "1"}),
+        err(429, "rate_limited", {"Retry-After": "1"}),
+        err(429, "rate_limited", {"Retry-After": "1"}),
+        ok(completion()),
+    )
+    with pytest.raises(ToolError):
+        await client.chat("summarize_short", MSG)
+    await client.chat("summarize_short", MSG)
+    assert _sample("mcp_llm_latency_seconds_count", {"purpose": "summarize_short"}) == (
+        latency_before + 1
+    )
+    assert _sample("mcp_llm_errors_total", {"code": "RATE_LIMITED"}) == errors_before + 1

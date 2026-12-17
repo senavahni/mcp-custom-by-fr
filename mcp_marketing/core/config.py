@@ -110,6 +110,8 @@ class TokenSettings(_Group):
 class WorkerSettings(_Group):
     worker_concurrency: int = Field(default=2, ge=1, le=32)
     worker_poll_interval_ms: int = Field(default=500, ge=50)
+    # endpoint /metrics worker di 127.0.0.1; 0 = mati (mis. worker kedua di host yang sama)
+    worker_metrics_port: int = Field(default=4101, ge=0, le=65535)
     job_default_timeout_s: int = Field(default=1_800, ge=1)
     audit_retention_days: int = Field(default=180, ge=1)
     raw_retention_days: int = Field(default=14, ge=1)

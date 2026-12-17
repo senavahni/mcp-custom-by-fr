@@ -6,13 +6,14 @@ import asyncio
 import contextlib
 import os
 import socket
+import time
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 
 from mcp_marketing.core import context
 from mcp_marketing.core.errors import ToolError
 from mcp_marketing.core.logging import get_logger
-from mcp_marketing.core.metrics import JOBS_TOTAL
+from mcp_marketing.core.metrics import JOB_DURATION, JOBS, JOBS_TOTAL
 from mcp_marketing.models import Job
 from mcp_marketing.server.services import Services
 from mcp_marketing.worker.handlers.base import HandlerRegistry, JobCancelled, JobCtx
@@ -85,6 +86,7 @@ class Worker:
                         )
                     )
                     await self._safe(self.queue.reap())
+                    await self._safe(self._refresh_job_gauge())
                     next_reap = t + REAP_EVERY_S
                 if self.scheduler is not None and t >= next_schedule:
                     await self._safe(self.scheduler.tick())
@@ -134,6 +136,12 @@ class Worker:
             log.exception("worker.loop_error", error=type(exc).__name__)
             return None
 
+    async def _refresh_job_gauge(self) -> None:
+        counts = await self.queue.status_counts()
+        JOBS.clear()
+        for (kind, status), n in counts.items():
+            JOBS.labels(kind, status).set(n)
+
     async def _heartbeat(self, job_id: str) -> None:
         while True:
             await asyncio.sleep(self.heartbeat_s)
@@ -160,6 +168,8 @@ class Worker:
             executor=self.executor,
         )
         beat = asyncio.create_task(self._heartbeat(job.id))
+        started = time.perf_counter()
+        outcome = "failed"
         with context.context_scope(job_id=job.id, run_id=ctx.run_id, client_id=ctx.client_id):
             try:
                 if handler is None:
@@ -174,10 +184,13 @@ class Worker:
                     result=result.result,
                     result_handle=result.result_handle,
                 )
+                outcome = status
                 log.info("job.done", kind=job.kind, status=status)
             except JobCancelled:
+                outcome = "cancelled"
                 await self._finish_partial(job, ctx, "cancelled", None)
             except TimeoutError:
+                outcome = "timeout"
                 await self._finish_partial(
                     job,
                     ctx,
@@ -190,13 +203,15 @@ class Worker:
                 )
             except asyncio.CancelledError:
                 # shutdown worker: kembalikan ke antrean, checkpoint tetap
+                outcome = "released"
                 await self.queue.release(job.id, self.worker_id)
                 raise
             except Exception as exc:  # noqa: BLE001 - semua kegagalan dicatat ke job
-                await self._handle_failure(job, exc)
+                outcome = await self._handle_failure(job, exc)
             finally:
                 beat.cancel()
-                JOBS_TOTAL.labels(job.kind, "done").inc()
+                JOBS_TOTAL.labels(job.kind, outcome).inc()
+                JOB_DURATION.labels(job.kind).observe(time.perf_counter() - started)
 
     async def _finish_partial(
         self, job: Job, ctx: JobCtx, status: str, error: dict[str, object] | None
@@ -213,7 +228,8 @@ class Worker:
         )
         log.info("job.done", kind=job.kind, status=status, partial=partial is not None)
 
-    async def _handle_failure(self, job: Job, exc: Exception) -> None:
+    async def _handle_failure(self, job: Job, exc: Exception) -> str:
+        """Catat kegagalan ke job; kembalikan hasilnya untuk metrik: paused, retry, atau failed."""
         if isinstance(exc, ToolError):
             error = exc.to_structured()
             retryable = exc.retryable
@@ -225,13 +241,14 @@ class Worker:
             # MCP-V1-01: embed-local mati -> job bulk dijeda (bukan gagal, tanpa fallback model)
             log.warning("job.paused", kind=job.kind, code=error["code"], delay_s=PAUSE_DELAY_S)
             await self.queue.pause(job.id, self.worker_id, delay_s=PAUSE_DELAY_S, error=error)
-            return
+            return "paused"
         if retryable and job.attempts < job.max_attempts:
             delay = RETRY_BASE_DELAY_S * job.attempts
             log.warning(
                 "job.retry", kind=job.kind, attempt=job.attempts, delay_s=delay, code=error["code"]
             )
             await self.queue.requeue(job.id, self.worker_id, delay_s=delay, error=error)
-            return
+            return "retry"
         await self.queue.finish(job.id, self.worker_id, status="failed", error=error)
         log.warning("job.failed", kind=job.kind, code=error["code"])
+        return "failed"

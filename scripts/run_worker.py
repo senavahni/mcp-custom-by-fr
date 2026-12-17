@@ -7,6 +7,8 @@ import signal
 import sys
 from pathlib import Path
 
+from prometheus_client import start_http_server
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from mcp_marketing.core.config import ConfigError, get_settings  # noqa: E402
@@ -17,6 +19,19 @@ from mcp_marketing.services.browser.driver_pool import check_versions  # noqa: E
 from mcp_marketing.worker.handlers import default_registry  # noqa: E402
 from mcp_marketing.worker.runner import Worker  # noqa: E402
 from mcp_marketing.worker.scheduler import Scheduler  # noqa: E402
+
+
+def start_metrics_endpoint(port: int) -> bool:
+    """`/metrics` worker di 127.0.0.1:<port>. Port terpakai tidak menghentikan worker."""
+    if port == 0:
+        return False
+    try:
+        start_http_server(port, addr="127.0.0.1")
+    except OSError as exc:
+        get_logger("worker").warning("worker.metrics_unavailable", port=port, error=str(exc))
+        return False
+    get_logger("worker").info("worker.metrics", url=f"http://127.0.0.1:{port}/metrics")
+    return True
 
 
 async def run() -> None:
@@ -44,6 +59,7 @@ async def run() -> None:
         poll_interval_s=settings.worker.worker_poll_interval_ms / 1000,
         scheduler=Scheduler(services.db, services.jobs, timezone=settings.timezone),
     )
+    start_metrics_endpoint(settings.worker.worker_metrics_port)
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):
         try:

@@ -196,6 +196,16 @@ class JobQueue:
         async with self.db.session() as session:
             await session.execute(sql, {"w": worker_id, "kinds": kinds, "running": running})
 
+    async def status_counts(self) -> dict[tuple[str, str], int]:
+        """Jumlah job `queued`/`running` per (kind, status) untuk gauge `mcp_jobs`."""
+        sql = text(
+            "SELECT kind, status, count(*) AS n FROM mcp.jobs "
+            "WHERE status IN ('queued', 'running') GROUP BY kind, status"
+        )
+        async with self.db.session() as session:
+            rows = (await session.execute(sql)).all()
+        return {(r.kind, r.status): int(r.n) for r in rows}
+
     async def worker_gone(self, worker_id: str) -> None:
         """Hapus heartbeat saat worker berhenti dengan rapi."""
         async with self.db.session() as session:

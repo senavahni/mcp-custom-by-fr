@@ -35,7 +35,7 @@ from mcp_marketing.core.errors import (
     UpstreamTimeout,
 )
 from mcp_marketing.core.logging import get_logger
-from mcp_marketing.core.metrics import LLM_TOKENS
+from mcp_marketing.core.metrics import LLM_ERRORS, LLM_LATENCY, LLM_TOKENS
 from mcp_marketing.models import LlmCall
 from mcp_marketing.services.agent.budget import BudgetScope
 from mcp_marketing.services.llm import prompts
@@ -634,6 +634,10 @@ class GatewayClient:
     ) -> None:
         LLM_TOKENS.labels(purpose, "prompt").inc(result.prompt_tokens)
         LLM_TOKENS.labels(purpose, "completion").inc(result.completion_tokens)
+        if status == "error":
+            LLM_ERRORS.labels(error_code or "UNKNOWN").inc()
+        elif not result.cached:
+            LLM_LATENCY.labels(purpose).observe(result.latency_ms / 1000)
         if self.db is None:
             return
         row = LlmCall(
