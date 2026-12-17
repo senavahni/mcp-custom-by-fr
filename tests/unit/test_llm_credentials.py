@@ -41,7 +41,8 @@ def test_gateway_key_prefix() -> None:
             gateway_key_prefix(bad)
 
 
-def test_secret_key_validation() -> None:
+def test_secret_key_validation(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("MCP_SECRET_KEY", raising=False)
     assert load_settings(mcp_secret_key=generate_key()).mcp_secret_key is not None
     assert load_settings().mcp_secret_key is None
     with pytest.raises(ConfigError, match="MCP_SECRET_KEY"):
