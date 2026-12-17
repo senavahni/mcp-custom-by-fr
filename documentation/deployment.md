@@ -43,13 +43,15 @@ Centang "Restart if the task fails" (setiap 1 menit, 3 kali). Untuk pemantauan, 
 
 ## Pembaruan
 
-1. Hentikan worker dengan Ctrl+C. Job berjalan dikembalikan ke antrean dengan checkpoint tetap.
-2. Hentikan server dengan Ctrl+C (graceful 25 detik).
-3. `git pull`, lalu `pip install -r requirements.txt` (dan file requirements opsional yang dipakai).
-4. `scripts\migrate.bat`, lalu `manage.py db-check`.
-5. Jalankan server dan worker, lalu `healthcheck.py`.
+`scripts\update.bat` menjalankan langkah berikut dan berhenti di langkah pertama yang gagal:
 
-`scripts\stop-all.bat` mematikan proses secara paksa. Pakai hanya bila Ctrl+C tidak memungkinkan. Job yang terputus akan dipulihkan reaper worker berikutnya.
+1. `stop-all.bat`: server dan worker berhenti dengan rapi. Job berjalan dikembalikan ke antrean dengan checkpoint tetap.
+2. `git pull --ff-only`.
+3. `pip install -r requirements.lock.txt`. File requirements opsional (browser, ML) dipasang manual bila dipakai.
+4. `manage.py migrate`, lalu `manage.py db-check`.
+5. `start-all.bat`. Setelah itu jalankan `healthcheck.py`.
+
+Server dan worker menulis file PID di `storage\run\<nama>-<pid>.pid`. `stop-all.bat` (lewat `scripts\stopctl.py`) membuat file `.stop` di sampingnya; proses melihatnya dalam 1 detik dan berhenti seperti Ctrl+C (server graceful 25 detik, worker 20 detik). Proses yang belum berhenti setelah 45 detik dimatikan paksa, dan job yang terputus dipulihkan reaper worker berikutnya. `stopctl.py --only worker` menghentikan worker saja.
 
 ## Pindah database
 
@@ -57,6 +59,4 @@ Untuk memindahkan skema `mcp` ke database lain (misalnya dari database Dashboard
 
 ## Belum tersedia
 
-- File PID dan `update.bat`. Langkah pembaruan di atas dijalankan manual.
 - Image Docker.
-- Endpoint metrik untuk proses worker. Pantau job lewat tabel `mcp.jobs` (lihat [operasional](operations.md#monitoring)).

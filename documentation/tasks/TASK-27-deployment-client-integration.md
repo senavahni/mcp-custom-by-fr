@@ -91,5 +91,5 @@ MCP_SERVICE_TOKEN=<sama dengan MCP>
 
 ## Status verifikasi — 2026-12-17
 
-- Selesai: `documentation/deployment.md` (mode, go-live, Task Scheduler, pembaruan, pindah DB), `documentation/client-integration.md`, `scripts/healthcheck.py`, graceful shutdown server (25 s) dan worker (SIGINT/SIGTERM).
-- Belum: file PID, `update.bat`, stop yang graceful di `stop-all.bat`; Dockerfile; seed `MCP_Assistant`; uji autostart; seluruh go-live checklist (butuh lingkungan produksi); tag `v1.0.0`.
+- Selesai: `documentation/deployment.md` (mode, go-live, Task Scheduler, pembaruan, pindah DB), `documentation/client-integration.md`, `scripts/healthcheck.py`, graceful shutdown server (25 s) dan worker (SIGINT/SIGTERM), file PID `storage/run/*.pid` dengan permintaan stop lewat file (`mcp_marketing/core/procctl.py`, `scripts/stopctl.py`), `stop-all.bat` yang graceful (paksa hanya setelah 45 s), `update.bat`. Diuji dengan proses server dan worker sungguhan: keduanya berhenti rapi dalam 1 detik, file PID dan heartbeat worker terhapus.
+- Belum: `start-all.bat` belum menunggu Gateway/PostgreSQL dan belum punya opsi `--no-worker`/`--no-browser`; Dockerfile; seed `MCP_Assistant`; uji autostart; seluruh go-live checklist (butuh lingkungan produksi); tag `v1.0.0`.

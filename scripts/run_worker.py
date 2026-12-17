@@ -11,6 +11,7 @@ from prometheus_client import start_http_server
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from mcp_marketing.core import procctl  # noqa: E402
 from mcp_marketing.core.config import ConfigError, get_settings  # noqa: E402
 from mcp_marketing.core.database import set_database  # noqa: E402
 from mcp_marketing.core.logging import configure_logging, get_logger  # noqa: E402
@@ -66,9 +67,14 @@ async def run() -> None:
             loop.add_signal_handler(sig, worker.stop)
         except NotImplementedError:  # Windows: Ctrl+C -> KeyboardInterrupt
             pass
+    entry = procctl.register(procctl.run_dir(settings.storage_dir), "worker")
+    # stop-all.bat: file stop -> shutdown graceful (job kembali ke antrean, checkpoint tetap)
+    watcher = procctl.watch_stop(entry, lambda: loop.call_soon_threadsafe(worker.stop))
     try:
         await worker.run()
     finally:
+        watcher.set()
+        procctl.unregister(entry)
         await close_services(services)
 
 

@@ -32,6 +32,8 @@ GRANT SELECT ON public.<tabel_baru> TO mcp_app;          -- atau GRANT SELECT (k
 | Hal | Perintah / lokasi |
 |---|---|
 | Start | `scripts\start-server.bat` (uvicorn `:4100`, graceful 25 s) |
+| Stop | `scripts\stop-all.bat` (graceful lewat file stop; paksa setelah 45 s) atau `scripts\stopctl.py --only server` |
+| Update | `scripts\update.bat` (stop, `git pull`, pip install lock, migrate, db-check, start) |
 | Health | `GET /health/live`; `GET /health/ready` → `ok`, `degraded`, atau `down` (lihat di bawah) |
 | Metrics | `GET /metrics` (tool latency, webhook, outbox pending, runs, token LLM) |
 | Log | stdout + `logs\mcp-YYYY-MM-DD.log` (JSON, 14 file, secret disamarkan) |
