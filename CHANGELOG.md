@@ -2,6 +2,12 @@
 
 ## 0.5.0-dev — 2026-11-04
 
+### `data_export` hanya untuk klien admin (F-02, 2026-12-18)
+- **Perubahan yang memutus kompatibilitas:** klien non-admin bertoolset `data` tidak lagi melihat
+  `data_export` di `tools/list`, dan panggilannya dijawab `FORBIDDEN` "Tool data_export hanya untuk
+  klien admin". Agent run juga tidak mendapatkannya. Klien yang perlu ekspor butuh key `is_admin`;
+  pembacaan biasa tetap lewat `data_get`/`data_aggregate`.
+
 ### Rotasi key LLM Gateway dari Dashboard (M3_TASK_009 P1)
 - Tool `intel_llm_key_rotate {agent_key}` (toolset `intel`, `machine_output`, `writes`; modul
   `tools/intel_keys.py`): buat key baru lewat Admin API Gateway, simpan terenkripsi, lalu cabut key

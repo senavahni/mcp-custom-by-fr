@@ -28,6 +28,7 @@ Dashboard sudah menguji Intel 1.2 dan 1.3, tetapi belum kontrak 1.0. Salin `docu
 
 - Mode terintegrasi (fitur agen penuh, toolset `pm` dan `intel`): `MCP_SERVER_URL=http://<host>:4100/mcp` dan `MCP_SERVER_API_KEY` sama dengan nilai di `.env` MCP.
 - Mode standalone tidak menerima key sistem dan tidak menyediakan `pm`/`intel`. Bila Dashboard hanya perlu tool umum, pakai key klien dari `python scripts/manage.py create-client --name marketing-dashboard --toolsets toolbox,job,...`.
+- `data_export` sejak 2026-12-18 hanya untuk klien admin (F-02). Klien non-admin tidak melihatnya di `tools/list` dan mendapat `FORBIDDEN`. Zod Dashboard punya `dataExportSchema` di kontrak 1.3; bila Dashboard memang perlu ekspor, minta key klien admin terpisah atau ambil data lewat `data_get`.
 - Smoke test dari build Dashboard: `node scripts/smoke_dashboard.cjs <path backend>` di repo MCP dengan `MCP_SMOKE_URL` dan `MCP_SMOKE_KEY`.
 
 ## 5. Rotasi webhook secret

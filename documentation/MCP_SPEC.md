@@ -13,7 +13,7 @@ Katalog tool, kontrak input/output, aturan hemat token, dan integrasi dengan Das
 | Toolset | Tool | Pemakai utama | Task |
 |---|---|---|---|
 | `toolbox` | `toolbox_list` | semua klien | 04 |
-| `data` | `data_get`, `data_aggregate`, `data_export` | semua | 05 |
+| `data` | `data_get`, `data_aggregate`, `data_export` (admin saja) | semua | 05 |
 | `job` | `job_status`, `job_wait`, `job_cancel`, `job_list` | semua | 07 |
 | `pm` | `pm_dispatch_task_to_agent`, `pm_request_agent_estimation`, `pm_notify_agent_mention`, `pm_execute_prompt_block`, `pm_cancel_agent_run` | **Dashboard saja** | 09 |
 | `pm_agent` | `pm_query_project_context` | agent internal | 10 |
@@ -129,7 +129,7 @@ Notasi: `?` = opsional. Semua tool baca menerima parameter umum §2.1.
 | `toolbox_list` | `toolset?` | `{toolsets:[{name, description, tools:[{name, summary}]}]}` |
 | `data_get` | `handle, fields?, filter?{field: op/value}, order_by?, limit≤20, cursor?, text_max_chars?` | envelope §2.2 (tanpa handle baru) |
 | `data_aggregate` | `handle, group_by[]≤3, metrics[] (count, sum:x, avg:x, max:x, top:x:n), time_bucket?, limit≤50` | `{cols, rows, summary}` |
-| `data_export` | `handle, format: csv\|jsonl\|xlsx` | `{download_url (admin endpoint, berlaku 1 jam), rows}` |
+| `data_export` | `handle, format: csv\|jsonl\|xlsx` — hanya klien `is_admin`; klien lain tidak melihatnya dan mendapat `FORBIDDEN`, agent tidak mendapatkannya | `{download_url (admin endpoint, berlaku 1 jam), rows}` |
 | `job_status` | `job_id` | `{status, progress:{done,total}, message, result?}` |
 | `job_wait` | `job_id, timeout_s≤20` | sama dengan `job_status` |
 | `job_cancel` | `job_id` | `{cancelled: bool}` |

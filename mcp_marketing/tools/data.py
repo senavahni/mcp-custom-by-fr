@@ -138,6 +138,7 @@ class DataExportOut(BaseModel):
     input_model=DataExportIn,
     output_model=DataExportOut,
     timeout_s=60,
+    admin_only=True,
 )
 async def data_export(inp: DataExportIn, ctx: ToolContext) -> DataExportOut:
     path, rows = await ctx.services.results.export(inp.handle, _owner(ctx), inp.format)

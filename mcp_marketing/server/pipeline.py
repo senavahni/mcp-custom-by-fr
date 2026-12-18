@@ -191,6 +191,8 @@ class ToolPipeline:
         if spec.agent_only and not internal:
             raise Forbidden(f"Tool {name} hanya untuk agent runtime")
         if not internal and not client.can_use(spec.toolset, admin_only=spec.admin_only):
+            if client.can_use(spec.toolset):
+                raise Forbidden(f"Tool {name} hanya untuk klien admin")
             raise Forbidden(f"Toolset '{spec.toolset}' di luar scope klien")
         return spec
 

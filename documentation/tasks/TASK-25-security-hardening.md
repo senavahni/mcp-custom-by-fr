@@ -23,7 +23,8 @@ Memastikan MCP tidak menjadi celah: kredensial aman, akses data minimum, input e
 ### 2. Akses & otorisasi
 - [x] Uji ulang grant DB (`test_grants.py`) masuk CI integration.
 - [x] Semua tool yang menerima ID (task, project, handle, job, report, collection) memeriksa kepemilikan/workspace → `NOT_FOUND` (bukan `FORBIDDEN`) untuk mencegah enumerasi.
-- [ ] Toolset admin (`db_sql_readonly`, `/admin/*`, `data_export`) hanya `is_admin`.
+- [x] Toolset admin (`db_sql_readonly`, `/admin/*`, `data_export`) hanya `is_admin`.
+  - 2026-12-18: `data_export` dijadikan `admin_only` atas keputusan pemilik produk (F-02). Klien non-admin tidak melihatnya di `tools/list` dan mendapat `FORBIDDEN` "Tool data_export hanya untuk klien admin"; agent tidak mendapatkannya (`test_data_export_is_admin_only`).
 - [x] Rate limit per klien aktif; batas body 2 MB; batas jumlah item per argumen (urls ≤ 50, keywords ≤ 10, texts ≤ 300).
 
 ### 3. Prompt injection & konten tidak tepercaya
@@ -78,4 +79,4 @@ Memastikan MCP tidak menjadi celah: kredensial aman, akses data minimum, input e
 - Log: field `text`, `texts`, `content`, `body`, `caption`, `snippet` dipotong 100 karakter (maks 3 item) di level debug dan diganti ukurannya (`<n chars>`) di level lain (`core/logging._content_processor`, `test_content_keys_clipped_at_debug_and_hidden_above`).
 - ACL `browser_profiles/`: `scripts/lock_profiles.py` (cek, atau `--apply` untuk memutus pewarisan dan memberi akses hanya ke user layanan, SYSTEM, dan Administrators), tes `tests/unit/test_lock_profiles.py`, langkah go-live 9 di `documentation/deployment.md`; `.gitignore` sudah mengecualikan isinya. Di mesin dev per 2026-12-18 folder ini **belum** dikunci (Authenticated Users dan Users masih punya akses lewat pewarisan), jadi checklist dicentang setelah `--apply` dijalankan di mesin produksi.
 - Dokumen: draf kebijakan scraping dan privasi di `documentation/policy/scraping-privacy.md` (menunggu persetujuan manajemen dan legal); draf laporan security review di `documentation/security-review.md` (temuan F-01 s.d. F-07, menunggu tanda tangan reviewer). Prompt sentimen dan aspek membungkus posting sebagai `untrusted_content`; prompt `estimate`, `breakdown`, `tpl_generate`, dan `mission_plan` membungkus teks bebas lewat `prompts.UNTRUSTED_VARS` (F-03 ditutup). Hapus data atas permintaan: `manage.py data-erase --author|--url [--yes]` (F-06 ditutup).
-- Belum: F-01 ACL `browser_profiles/` diterapkan di mesin produksi; F-02 `data_export` admin-only (menunggu keputusan); tanda tangan reviewer dan persetujuan kebijakan.
+- Belum: F-01 ACL `browser_profiles/` diterapkan di mesin produksi; tanda tangan reviewer dan persetujuan kebijakan.

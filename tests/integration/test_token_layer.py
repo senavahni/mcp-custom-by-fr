@@ -305,7 +305,7 @@ async def test_client_daily_budget_exhausted_blocks_before_handler(
 async def test_data_tools_and_export_via_mcp(services: Services, live_server: LiveServer) -> None:
     from tests.integration.conftest import mcp_session
 
-    key, identity = await make_client(services, toolsets=["data"])
+    key, identity = await make_client(services, toolsets=["data"], is_admin=True)
     handle, _ = await _make_set(services, Owner(client_id=identity.id), 100)
     async with mcp_session(live_server.url, key) as client:
         got = (
@@ -330,3 +330,19 @@ async def test_data_tools_and_export_via_mcp(services: Services, live_server: Li
         assert r.status_code == 200 and r.text.count("\n") == 101
         tampered = url.replace("sig=", "sig=0")
         assert (await http.get(tampered)).status_code == 403
+
+
+async def test_data_export_is_admin_only(services: Services, live_server: LiveServer) -> None:
+    """F-02: klien non-admin tidak melihat dan tidak bisa memanggil data_export."""
+    from tests.integration.conftest import mcp_session
+
+    key, identity = await make_client(services, toolsets=["data"])
+    handle, _ = await _make_set(services, Owner(client_id=identity.id), 5)
+    async with mcp_session(live_server.url, key) as client:
+        names = {t.name for t in (await client.list_tools()).tools}
+        assert "data_export" not in names and "data_get" in names
+        exp = await client.call_tool("data_export", {"handle": handle, "format": "csv"})
+    assert exp.is_error
+    assert exp.structured_content is not None
+    assert exp.structured_content["code"] == "FORBIDDEN"
+    assert exp.content[0].text == "Tool data_export hanya untuk klien admin"

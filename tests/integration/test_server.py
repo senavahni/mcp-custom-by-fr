@@ -38,7 +38,7 @@ async def test_toolbox_list_groups_visible_tools(
     names = {ts["name"] for ts in out["toolsets"]}
     assert names == {"toolbox", "data"}
     data = next(ts for ts in out["toolsets"] if ts["name"] == "data")
-    assert {t["name"] for t in data["tools"]} == {"data_get", "data_aggregate", "data_export"}
+    assert {t["name"] for t in data["tools"]} == {"data_get", "data_aggregate"}
     assert all("summary" in t and "input_schema" not in t for t in data["tools"])
 
 
@@ -46,7 +46,7 @@ async def test_query_toolsets_narrows(services: Services, live_server: LiveServe
     key, _ = await make_client(services, toolsets=["toolbox", "data"])
     async with mcp_session(live_server.url, key, path="/mcp?toolsets=data") as client:
         names = {t.name for t in (await client.list_tools()).tools}
-    assert names == {"data_get", "data_aggregate", "data_export"}
+    assert names == {"data_get", "data_aggregate"}
 
 
 async def test_out_of_scope_call_forbidden(services: Services, live_server: LiveServer) -> None:

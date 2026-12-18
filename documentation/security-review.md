@@ -11,7 +11,7 @@ Status: **draf untuk reviewer**. Laporan ini disusun dari pemeriksaan kode dan h
 
 ## Ringkasan
 
-Tidak ada temuan **Critical**. Ada satu temuan **High** yang terbuka. Sifatnya operasional: ACL folder cookie browser belum dikunci di mesin produksi. Alatnya sudah ada dan tinggal dijalankan. Ada tiga temuan **Medium** yang terbuka: satu menunggu keputusan, dua lagi berupa sisa risiko yang dimitigasi lewat operasi. Dua temuan Medium (F-03 dan F-08) sudah diperbaiki dalam review ini.
+Tidak ada temuan **Critical**. Ada satu temuan **High** yang terbuka. Sifatnya operasional: ACL folder cookie browser belum dikunci di mesin produksi. Alatnya sudah ada dan tinggal dijalankan. Ada dua temuan **Medium** yang terbuka, keduanya sisa risiko yang dimitigasi lewat operasi. Tiga temuan Medium (F-02, F-03, dan F-08) sudah diperbaiki dalam review ini.
 
 Acceptance criteria TASK-25:
 
@@ -24,7 +24,7 @@ Acceptance criteria TASK-25:
 | ID | Tingkat | Temuan | Rekomendasi | Status |
 |---|---|---|---|---|
 | F-01 | High | `browser_profiles/` (berisi cookie login) mewarisi ACL induk. Di mesin dev, Authenticated Users dan BUILTIN\Users punya akses baca. | Jalankan `python scripts\lock_profiles.py --apply` sebagai user layanan di mesin produksi, lalu pastikan `lock_profiles.py` keluar 0 (langkah go-live 9). | Alat siap; belum diterapkan di produksi |
-| F-02 | Medium | `data_export` terbuka untuk semua klien bertoolset `data`, padahal spesifikasi menyebut admin saja. | Putuskan: jadikan `admin_only`, atau perbarui spesifikasi dengan alasan bisnisnya. Mengubahnya bisa memutus klien yang sudah memakainya. | Menunggu keputusan pemilik produk |
+| F-02 | Medium | `data_export` terbuka untuk semua klien bertoolset `data`, padahal spesifikasi menyebut admin saja. | Putuskan: jadikan `admin_only`, atau perbarui spesifikasi dengan alasan bisnisnya. Mengubahnya bisa memutus klien yang sudah memakainya. | **Diperbaiki** (keputusan pemilik produk 2026-12-18): `data_export` kini `admin_only` (`test_data_export_is_admin_only`) |
 | F-03 | Medium | Prompt `estimate`, `breakdown`, `tpl_generate`, dan `mission_plan` menyisipkan teks dari pengguna Dashboard (judul, deskripsi task, brief) dan ringkasan intel (`insight`, berasal dari data web dan sosmed) tanpa pembungkus `untrusted_content`. Keluarannya JSON terstruktur yang divalidasi skema, jadi dampaknya terbatas pada isi yang menyesatkan, bukan aksi di luar cakupan. | Bungkus variabel teks bebas dengan `untrusted_content` dan escape `<`. | **Diperbaiki**: `prompts.render` membungkus variabel yang terdaftar di `UNTRUSTED_VARS` (`tests/unit/test_prompt_untrusted.py`) |
 | F-04 | Medium | Navigasi Chrome me-resolve DNS sendiri. SSRF guard mengecek alamat sebelum navigasi dan `final_url` sesudahnya, tetapi tidak bisa mengunci alamat yang dipakai Chrome (risiko DNS rebinding). | Jalankan worker di host atau jaringan yang tidak bisa menjangkau layanan internal, atau lewatkan Chrome melalui proxy penyaring (`proxy_url_env`). | Sisa risiko, mitigasi operasional |
 | F-05 | Medium | Empat CVE `orjson` (PYSEC-2026-4403 s.d. 4406) belum punya versi perbaikan. | Pengecualian bertanggal di `security/audit-exceptions.json` (tinjau ulang paling lambat 2027-01-31). `orjson.loads` hanya menerima JSON dari Gateway, Dashboard, dan DB MCP. | Diterima sementara |
@@ -54,7 +54,7 @@ Acceptance criteria TASK-25:
 | §1 Kredensial | ACL `browser_profiles/` | F-01 |
 | §2 Akses | Grant DB di CI, rate limit, batas body dan jumlah item | Selesai |
 | §2 Akses | ID lintas workspace dijawab `NOT_FOUND` | Selesai. Task, project, KB, intel, handle, job, dan report terbukti, termasuk antar-agent run (`test_ownership_not_found.py`). `kb_ingest` sumber report diganti dari `VALIDATION_ERROR` ke `NOT_FOUND`. |
-| §2 Akses | Toolset admin hanya `is_admin` | `db_sql_readonly` dan `/admin/*` sudah; `data_export` F-02 |
+| §2 Akses | Toolset admin hanya `is_admin` | Selesai: `db_sql_readonly`, `/admin/*`, dan `data_export` (F-02) |
 | §3 Prompt injection | Pembungkus dan escape | Runtime agent, ekstraksi web, sintesis intel, sentimen, `estimate`, `breakdown`, `tpl_generate`, `mission_plan` |
 | §3 Prompt injection | Tool tulis dibatasi ke cakupan run | Terbukti oleh red-team untuk `task_*`, `write_blocks`, `tpl_render apply`, dan `db_*` tulis (F-08 diperbaiki). `report_publish` belum ada sebagai tool. |
 | §3 Prompt injection | Red-team 15 payload | Selesai dengan model palsu (F-07) |

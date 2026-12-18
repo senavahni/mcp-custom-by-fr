@@ -17,6 +17,7 @@ Branch `feature/mcp-independent-release`.
   - `manage.py data-erase`.
   - Red-team strategist (15 payload), researcher (6 payload), dan tool tulis `db_*`/`tpl_render apply` (12 payload; bug referensi lintas workspace F-08 diperbaiki).
   - Handle, job, dan report milik klien atau agent run lain dijawab `NOT_FOUND` (`test_ownership_not_found.py`).
+  - `data_export` hanya untuk klien admin (F-02).
 - Dokumen: draf kebijakan scraping (`documentation/policy/scraping-privacy.md`) dan draf laporan security review (`documentation/security-review.md`).
 - Performa: `scripts/bench_tools.py` (`documentation/eval/performance.md`).
 
@@ -27,7 +28,6 @@ Branch `feature/mcp-independent-release`.
 ## Butuh tindakan atau keputusan
 
 - **F-01**: jalankan `python scripts\lock_profiles.py --apply` di mesin produksi. Di mesin dev, folder `browser_profiles/` masih bisa dibaca Users dan Authenticated Users.
-- **F-02**: putuskan apakah `data_export` dibatasi untuk admin saja.
 - **Tanda tangan**: reviewer untuk `documentation/security-review.md`, serta manajemen dan legal untuk kebijakan scraping.
 - **Key Gateway llm-genai yang valid**: key sekarang masih ditolak (401).
 - **Kontrak Intel 1.3**: putuskan repo mana yang jadi acuan.

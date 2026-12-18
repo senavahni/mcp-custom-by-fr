@@ -112,7 +112,6 @@ async def test_handles_of_other_client_or_run_are_not_found(env: Env) -> None:  
         return [
             ("data_get", {"handle": handle}),
             ("data_aggregate", {"handle": handle, "group_by": ["author"]}),
-            ("data_export", {"handle": handle, "format": "csv"}),
         ]
 
     for tool, args in calls(client_set.handle):
