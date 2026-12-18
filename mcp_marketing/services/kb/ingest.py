@@ -14,7 +14,7 @@ from typing import Any, Literal
 
 from sqlalchemy import select
 
-from mcp_marketing.core.errors import ValidationFailed
+from mcp_marketing.core.errors import NotFound, ValidationFailed
 from mcp_marketing.models.browser import WebPage
 from mcp_marketing.models.reports import AnalysisReport
 from mcp_marketing.models.results import ResultItem
@@ -105,7 +105,7 @@ async def resolve(
         async with services.db.session() as session:
             report = await session.get(AnalysisReport, value)
         if report is None or not _report_visible(report, owner):
-            raise ValidationFailed(f"Laporan {value} tidak ditemukan", details={"field": "source"})
+            raise NotFound(f"Laporan {value} tidak ditemukan", details={"field": "source"})
         return [
             DocInput(
                 "report",

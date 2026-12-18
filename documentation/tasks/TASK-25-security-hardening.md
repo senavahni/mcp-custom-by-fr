@@ -22,7 +22,7 @@ Memastikan MCP tidak menjadi celah: kredensial aman, akses data minimum, input e
 
 ### 2. Akses & otorisasi
 - [x] Uji ulang grant DB (`test_grants.py`) masuk CI integration.
-- [ ] Semua tool yang menerima ID (task, project, handle, job, report, collection) memeriksa kepemilikan/workspace → `NOT_FOUND` (bukan `FORBIDDEN`) untuk mencegah enumerasi.
+- [x] Semua tool yang menerima ID (task, project, handle, job, report, collection) memeriksa kepemilikan/workspace → `NOT_FOUND` (bukan `FORBIDDEN`) untuk mencegah enumerasi.
 - [ ] Toolset admin (`db_sql_readonly`, `/admin/*`, `data_export`) hanya `is_admin`.
 - [x] Rate limit per klien aktif; batas body 2 MB; batas jumlah item per argumen (urls ≤ 50, keywords ≤ 10, texts ≤ 300).
 
@@ -65,7 +65,7 @@ Memastikan MCP tidak menjadi celah: kredensial aman, akses data minimum, input e
 ## Status verifikasi — 2026-12-17
 
 - Selesai dan bukti: secret dan `secret_scan` (`core/config.py`, `check.bat`); `proxy_url_env`; rate limit, body 2 MB, batas item (`test_rate_limit`, `test_body_limit_413`); robots admin-only; retensi `raw` 14 hari; prosedur rotasi webhook (`documentation/operations.md`). Konten halaman web dibersihkan dari karakter kontrol dan kutip (`untrusted_block`, `test_browser_extract.py`).
-- ID lintas workspace dijawab `NOT_FOUND` untuk task, project, KB, intel (`test_task_tools.py`, `test_kb.py`, `test_intel.py`). `FORBIDDEN` tetap dipakai untuk pembatasan run atas resource yang terlihat di workspace yang sama; ini disengaja.
+- ID lintas workspace dijawab `NOT_FOUND` untuk task, project, KB, intel (`test_task_tools.py`, `test_kb.py`, `test_intel.py`). Handle, job, dan report milik klien lain atau agent run lain juga dijawab `NOT_FOUND` lewat tool yang sebenarnya (`job_status`, `job_wait`, `job_cancel`, `job_list`, `data_get`, `data_aggregate`, `data_export`, `kb_ingest` sumber report), dengan pesan yang sama seperti ID yang tidak ada (`test_ownership_not_found.py`). `kb_ingest` sumber report sebelumnya menjawab `VALIDATION_ERROR`; sudah diganti `NOT_FOUND`. Report di `db_*` dibatasi workspace (`test_prompt_injection_writes.py`). `FORBIDDEN` tetap dipakai untuk pembatasan run atas resource yang terlihat di workspace yang sama; ini disengaja.
 - SSRF: `tests/security/test_ssrf.py` menguji 15 alamat internal (termasuk IPv4 desimal, heksa, oktal, singkatan yang dibaca browser), skema non-http, jawaban DNS campuran, DNS rebinding, dan redirect ke alamat metadata. robots.txt kini diambil lewat `safe_http_client` (`services/browser/safe_http.py`): host di-resolve sekali, dicek, lalu koneksi dibuka ke alamat itu; redirect ikut dicek. Sebelumnya redirect robots.txt tidak dicek sama sekali.
 - Sisa risiko SSRF: navigasi Chrome (`page.open`) me-resolve DNS sendiri. Guard me-resolve tepat sebelum navigasi dan mengecek `final_url` sesudahnya, tetapi tidak bisa mematok alamat yang dipakai Chrome. Mitigasi operasional: jalankan worker di host/jaringan yang tidak bisa menjangkau layanan internal, atau lewatkan Chrome melalui proxy penyaring (`proxy_url_env` per profil).
 - Email disamarkan menjadi `[email]@<domain>` di `GatewayClient.chat` untuk isi pesan dan argumen tool call, sebelum cache key dan pengiriman (`services/llm/privacy.py`, `tests/security/test_llm_privacy.py`). Grant `users.email` = false diuji `test_grants_least_privilege`.

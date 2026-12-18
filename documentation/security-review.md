@@ -53,7 +53,7 @@ Acceptance criteria TASK-25:
 | §1 Kredensial | Secret dari env, key klien HMAC + rotasi, token lewat nama env, rotasi webhook secret | Selesai |
 | §1 Kredensial | ACL `browser_profiles/` | F-01 |
 | §2 Akses | Grant DB di CI, rate limit, batas body dan jumlah item | Selesai |
-| §2 Akses | ID lintas workspace dijawab `NOT_FOUND` | Terbukti untuk task, project, KB, intel, serta di red-team; handle, job, dan report memakai pemilik klien/run di `ResultStore` dan `JobQueue`. Perlu konfirmasi reviewer. |
+| §2 Akses | ID lintas workspace dijawab `NOT_FOUND` | Selesai. Task, project, KB, intel, handle, job, dan report terbukti, termasuk antar-agent run (`test_ownership_not_found.py`). `kb_ingest` sumber report diganti dari `VALIDATION_ERROR` ke `NOT_FOUND`. |
 | §2 Akses | Toolset admin hanya `is_admin` | `db_sql_readonly` dan `/admin/*` sudah; `data_export` F-02 |
 | §3 Prompt injection | Pembungkus dan escape | Runtime agent, ekstraksi web, sintesis intel, sentimen, `estimate`, `breakdown`, `tpl_generate`, `mission_plan` |
 | §3 Prompt injection | Tool tulis dibatasi ke cakupan run | Terbukti oleh red-team untuk `task_*`, `write_blocks`, `tpl_render apply`, dan `db_*` tulis (F-08 diperbaiki). `report_publish` belum ada sebagai tool. |
