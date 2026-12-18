@@ -549,6 +549,13 @@ async def test_resume_after_restart_continues_from_next_step(env: AgentEnv) -> N
 async def test_supervisor_times_out_silent_run(env: AgentEnv) -> None:
     env.llm.script = [asyncio.Event()]
     run_id, _ = await env.dispatch()
+    # tunggu run tertahan di panggilan LLM: emit sebelum itu memperbarui last_event_at dan
+    # bisa menimpa nilai mundur di bawah bila datang belakangan (flaky di suite penuh)
+    for _ in range(200):
+        if env.llm.agent_calls():
+            break
+        await asyncio.sleep(0.02)
+    assert env.llm.agent_calls(), "run tidak pernah sampai ke panggilan LLM"
     await env.drain_outbox()
     async with env.services.db.session() as s:
         await s.execute(
