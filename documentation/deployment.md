@@ -29,6 +29,7 @@ scripts\conda-run.bat python scripts\manage.py db-check
 6. Mode terintegrasi: `pytest -m contract` lulus terhadap build Dashboard yang akan dirilis (lihat [laporan kontrak](contract-report.md)).
 7. Gateway: key project `mcp-marketing` aktif dan kuota harian disetel (`scripts\conda-run.bat python scripts\smoke_gateway.py`).
 8. Jadwal `cache_cleanup`, `retention`, `usage_rollup`, dan `ops_watch` ada di `mcp.schedules` (dibuat `seed`; instalasi lama jalankan `seed` lagi untuk menambah `ops_watch`).
+9. Folder `browser_profiles/` berisi cookie login. Sebagai user layanan, jalankan `python scripts\lock_profiles.py --apply`. Perintah ini memutus pewarisan ACL dan hanya memberi akses ke user itu, SYSTEM, dan Administrators. Setelahnya, `python scripts\lock_profiles.py` harus keluar 0. Jangan sertakan folder ini dalam backup ke lokasi bersama; isinya bisa dibuat ulang dengan login ulang profil.
 
 ## Autostart dengan Task Scheduler
 
