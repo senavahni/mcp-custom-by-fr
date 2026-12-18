@@ -8,6 +8,7 @@ python scripts/manage.py list-clients
 python scripts/manage.py usage-report --month 2026-11 > laporan.md
 python scripts/manage.py revoke-client <id|name>
 python scripts/manage.py rotate-client <id|name> [--overlap-hours 24]
+python scripts/manage.py data-erase --author @handle [--source x] [--url URL] [--yes]
 python scripts/manage.py job-retry <job_id>
 python scripts/manage.py profile-add riset-x --sites x.com,threads.net
 python scripts/manage.py profile-open riset-x --site x.com      # login manual
@@ -181,6 +182,18 @@ def cmd_usage_report(args: argparse.Namespace) -> int:
 
     usage = asyncio.run(_with_db(lambda s: monthly_usage(s, args.month)))
     print(render_markdown(args.month, usage), end="")
+    return 0
+
+
+def cmd_data_erase(args: argparse.Namespace) -> int:
+    from mcp_marketing.services.data_erasure import count_matches, erase
+
+    fn = erase if args.yes else count_matches
+    found = asyncio.run(
+        _with_db(lambda s: fn(s, author=args.author, source=args.source, url=args.url))
+    )
+    verb = "Dihapus" if args.yes else "Akan dihapus (jalankan lagi dengan --yes)"
+    print(f"{verb}: {found.social_posts} post sosmed, {found.web_pages} halaman web")
     return 0
 
 
@@ -718,6 +731,12 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("usage-report", help="laporan markdown pemakaian per tool")
     p.add_argument("--month", required=True, type=_month, help="YYYY-MM")
     p.set_defaults(fn=cmd_usage_report)
+    p = sub.add_parser("data-erase", help="hapus data satu penulis/halaman atas permintaan")
+    p.add_argument("--author", help="handle penulis (dengan atau tanpa @)")
+    p.add_argument("--source", help="batasi ke sumber, mis. x atau threads")
+    p.add_argument("--url", help="URL halaman web (url atau final_url persis)")
+    p.add_argument("--yes", action="store_true", help="benar-benar hapus (default: hanya hitung)")
+    p.set_defaults(fn=cmd_data_erase)
     for name, fn in (("revoke-client", cmd_revoke_client), ("rotate-client", cmd_rotate_client)):
         p = sub.add_parser(name)
         p.add_argument("client", help="id atau nama klien")

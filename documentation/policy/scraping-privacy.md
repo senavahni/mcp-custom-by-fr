@@ -57,16 +57,16 @@ Retensi dijalankan otomatis oleh jadwal `retention` di worker.
 
 ## 7. Penghapusan data atas permintaan
 
-MCP belum punya perintah khusus untuk menghapus data satu orang. Sampai perintah itu ada, permintaan penghapusan ditangani oleh admin database:
+Permintaan penghapusan ditangani oleh admin MCP:
 
 1. Catat permintaan: siapa, handle atau URL yang diminta, tanggal, dan dasar permintaan.
-2. Cari baris yang cocok di `mcp.social_posts` (kolom `author_handle`) dan `mcp.web_pages` (kolom `url`).
-3. Hapus baris tersebut. Hasil sentimen (`sentiment_results`) ikut terhapus lewat `ON DELETE CASCADE`.
-4. Hasil tool di `result_items` yang menyalin data itu kedaluwarsa paling lama 30 hari; untuk penghapusan segera, hapus result set yang berisi data tersebut.
-5. Laporan dan knowledge base yang mengutip data itu diperiksa dan diedit secara manual.
+2. Hitung data yang cocok tanpa menghapus: `python scripts/manage.py data-erase --author @handle` (tambahkan `--source x` untuk satu platform saja, atau `--url <URL>` untuk halaman web). Handle dicocokkan tanpa `@` dan tidak peka huruf besar.
+3. Hapus dengan perintah yang sama ditambah `--yes`. Hasil sentimen (`sentiment_results`) ikut terhapus lewat `ON DELETE CASCADE`.
+4. Hasil tool di `result_items` yang menyalin data itu kedaluwarsa paling lama 30 hari (`RESULT_TTL_DAYS`). Untuk penghapusan segera, hapus result set yang berisi data tersebut lewat database.
+5. Periksa laporan dan knowledge base yang mengutip data itu, lalu edit secara manual. Penyebutan handle di post orang lain (`mentions`, teks) tidak ikut terhapus oleh perintah ini.
 6. Catat penyelesaian dan beri tahu pemohon.
 
-Target penyelesaian: 14 hari kerja sejak permintaan diterima. Perintah `manage.py` untuk langkah 2 sampai 4 masuk backlog.
+Target penyelesaian: 14 hari kerja sejak permintaan diterima.
 
 ## 8. Persetujuan
 

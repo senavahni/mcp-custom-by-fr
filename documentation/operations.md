@@ -38,6 +38,7 @@ GRANT SELECT ON public.<tabel_baru> TO mcp_app;          -- atau GRANT SELECT (k
 | Metrics | `GET /metrics` (tool latency, webhook, outbox pending, runs, token LLM) |
 | Log | stdout + `logs\mcp-YYYY-MM-DD.log` (JSON, 14 file, secret disamarkan) |
 | Klien | `manage.py create-client / list-clients / revoke-client / rotate-client` atau `/admin/clients` (key admin) |
+| Hapus data atas permintaan | `manage.py data-erase --author @handle` atau `--url <URL>` untuk menghitung, ulangi dengan `--yes` untuk menghapus; prosedur lengkap di [kebijakan scraping §7](policy/scraping-privacy.md) |
 
 `/health/ready` memberi `status` dan `checks`:
 
