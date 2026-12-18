@@ -21,6 +21,7 @@ from mcp_marketing.core.config import Settings
 from mcp_marketing.core.errors import UpstreamError, UpstreamTimeout
 from mcp_marketing.core.logging import get_logger
 from mcp_marketing.models.browser import BrowserProfile
+from mcp_marketing.services.browser.crawl_hours import ensure_crawl_allowed
 from mcp_marketing.services.browser.profiles import ProfileStore
 
 log = get_logger(__name__)
@@ -254,7 +255,11 @@ class SeleniumLauncher:
 
 
 def launcher_for(services: Any) -> BrowserLauncher:
-    """Launcher dari `services.extras` (test bisa menyuntik launcher palsu)."""
+    """Launcher dari `services.extras` (test bisa menyuntik launcher palsu).
+
+    Semua akses browser lewat sini, jadi `CRAWL_ALLOWED_HOURS` dicek di sini.
+    """
+    ensure_crawl_allowed(services.settings)
     launcher = services.extras.get("browser_launcher")
     if launcher is None:
         launcher = SeleniumLauncher(services.settings, profile_store(services))

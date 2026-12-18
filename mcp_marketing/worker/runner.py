@@ -16,6 +16,7 @@ from mcp_marketing.core.logging import get_logger
 from mcp_marketing.core.metrics import JOB_DURATION, JOBS, JOBS_TOTAL
 from mcp_marketing.models import Job
 from mcp_marketing.server.services import Services
+from mcp_marketing.services.browser.crawl_hours import OutsideCrawlHours
 from mcp_marketing.worker.handlers.base import HandlerRegistry, JobCancelled, JobCtx
 from mcp_marketing.worker.queue import JobQueue
 from mcp_marketing.worker.scheduler import Scheduler
@@ -237,6 +238,11 @@ class Worker:
             log.exception("job.internal_error", kind=job.kind, error_type=type(exc).__name__)
             error = {"code": "INTERNAL", "message": "Kesalahan internal job", "retryable": True}
             retryable = True
+        if isinstance(exc, OutsideCrawlHours):
+            # di luar CRAWL_ALLOWED_HOURS: tunggu jendela berikutnya tanpa menghabiskan percobaan
+            log.info("job.crawl_hours_wait", kind=job.kind, delay_s=exc.retry_in_s)
+            await self.queue.pause(job.id, self.worker_id, delay_s=exc.retry_in_s, error=error)
+            return "paused"
         if error["code"] in PAUSE_CODES:
             # MCP-V1-01: embed-local mati -> job bulk dijeda (bukan gagal, tanpa fallback model)
             log.warning("job.paused", kind=job.kind, code=error["code"], delay_s=PAUSE_DELAY_S)

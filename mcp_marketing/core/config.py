@@ -17,6 +17,8 @@ from dotenv import load_dotenv
 from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from mcp_marketing.utils.hours import parse_windows
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 PLACEHOLDER = "CHANGE_ME"
 MIN_SECRET_LEN = 32
@@ -127,6 +129,14 @@ class BrowserSettings(_Group):
     scrape_respect_robots: bool = True
     scrape_per_domain_rpm: int = Field(default=20, ge=1)
     scrape_allow_private_network: bool = False
+    # jam lokal (TIMEZONE) browser boleh crawl, mis. "08-12,13-17"; kosong = kapan saja
+    crawl_allowed_hours: str = ""
+
+    @field_validator("crawl_allowed_hours")
+    @classmethod
+    def _hours(cls, v: str) -> str:
+        parse_windows(v)
+        return v.strip()
 
     # keberadaan file dicek lazy di modul pemakai (server tetap start tanpa browser)
     @field_validator("chromedriver_path", "browser_profiles_dir", "chrome_binary")

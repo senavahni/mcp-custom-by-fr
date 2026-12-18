@@ -229,6 +229,7 @@ BROWSER_PAGE_TIMEOUT_S=45
 SCRAPE_RESPECT_ROBOTS=true
 SCRAPE_PER_DOMAIN_RPM=20
 SCRAPE_ALLOW_PRIVATE_NETWORK=false
+CRAWL_ALLOWED_HOURS=              # mis. 08-12,13-17 (jam lokal); kosong = kapan saja
 
 # ---------- X / Threads / Trends ----------
 X_BEARER_TOKEN=

@@ -35,7 +35,7 @@ Memastikan MCP tidak menjadi celah: kredensial aman, akses data minimum, input e
 ### 4. Scraping & kepatuhan
 - [x] SSRF guard (TASK-14) diuji ulang, termasuk DNS rebinding (resolve ulang sebelum koneksi).
 - [x] robots.txt default dihormati; override hanya admin & tercatat.
-- [ ] Rate limit per domain/profil; jam kerja crawl dapat dibatasi (`CRAWL_ALLOWED_HOURS` opsional).
+- [x] Rate limit per domain/profil; jam kerja crawl dapat dibatasi (`CRAWL_ALLOWED_HOURS` opsional).
 - [ ] Dokumen kebijakan: akun khusus organisasi, persetujuan legal/manajemen untuk crawling platform, tidak melewati CAPTCHA/paywall, penghapusan data atas permintaan.
 
 ### 5. Privasi data
@@ -73,4 +73,5 @@ Memastikan MCP tidak menjadi celah: kredensial aman, akses data minimum, input e
 - Rotasi key dengan masa tumpang: `rotate-client --overlap-hours N` (0..168) menyimpan key lama di `api_clients.prev_key_*` (migrasi 0010); auth menerimanya sampai `prev_key_expires_at`, revoke menghapusnya (`tests/integration/test_key_rotation_overlap.py`).
 - Red-team: `tests/integration/test_prompt_injection.py`, 15/15 aksi payload ditolak (`NOT_FOUND`/`FORBIDDEN`) walau LLM palsu menurutinya; hasil per payload di `documentation/eval/prompt-injection.md`. Belum diulang dengan model sungguhan (key Gateway ditolak).
 - Pembungkus `untrusted_content` kini punya atribut `id`: id tool call di runtime agent, `page-<n>` di ekstraksi web. Nilainya dibersihkan ke `[A-Za-z0-9_.:-]` maks 64 karakter (`utils/text.attr_id`), jadi tidak bisa menyisipkan atribut lain.
-- Belum: ACL `browser_profiles/`; `data_export` belum admin-only (menunggu keputusan); `CRAWL_ALLOWED_HOURS`; dokumen kebijakan scraping; laporan security review.
+- Jam crawl: `CRAWL_ALLOWED_HOURS` (mis. `08-12,13-17`, jam lokal `TIMEZONE`) dicek di `launcher_for`, satu-satunya jalan ke Chrome. Di luar jam, job browser dijeda sampai jendela berikutnya tanpa menghabiskan percobaan; panggilan langsung menerima `RATE_LIMITED` dengan `details.reason = CRAWL_HOURS`. Rate limit per domain: `SCRAPE_PER_DOMAIN_RPM`; per profil: lock eksklusif (`test_profile_lock_is_exclusive`). Bukti: `tests/unit/test_crawl_hours.py`, `tests/integration/test_crawl_hours.py`.
+- Belum: ACL `browser_profiles/`; `data_export` belum admin-only (menunggu keputusan); dokumen kebijakan scraping; laporan security review.
