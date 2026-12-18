@@ -60,6 +60,8 @@ class EntitySpec:
     id_field: str = "id"
     searchable: tuple[str, ...] = ()
     hidden_filters: dict[str, Any] = field(default_factory=dict)
+    # field -> entitas yang dirujuk; ditulis hanya bila baris rujukan ada di workspace yang sama
+    references: dict[str, str] = field(default_factory=dict)
 
     def field_type(self, name: str) -> str:
         return self.fields[name]
@@ -328,6 +330,7 @@ ENTITIES: dict[str, EntitySpec] = {
             updated_col="updated_at",
             write_model=WatchlistWrite,
             searchable=("name",),
+            references={"competitor_id": "competitors"},
         ),
         EntitySpec(
             "reports",

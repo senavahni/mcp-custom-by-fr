@@ -240,6 +240,45 @@ async def test_competitor_crud_and_optimistic_locking(services: Services, dash: 
     assert listed["total"] == 0
 
 
+async def test_watchlist_cannot_reference_other_workspace_competitor(
+    services: Services, dash: Dash
+) -> None:
+    pipeline_b, client_b = await _pipeline(services, workspace_id=dash.ws_b)
+    foreign = (
+        await pipeline_b.call(
+            "db_create", {"entity": "competitors", "data": {"name": "Milik B"}}, client=client_b
+        )
+    ).structured["id"]
+    pipeline, client = await _pipeline(services, workspace_id=dash.ws_a)
+    own = (
+        await pipeline.call(
+            "db_create", {"entity": "competitors", "data": {"name": "Milik A"}}, client=client
+        )
+    ).structured["id"]
+
+    def watchlist(competitor_id: str) -> dict[str, Any]:
+        return {"name": "w", "keywords": ["kopi"], "competitor_id": competitor_id}
+
+    linked = await pipeline.call(
+        "db_create", {"entity": "watchlists", "data": watchlist(foreign)}, client=client
+    )
+    assert linked.error_code == "NOT_FOUND"
+    created = await pipeline.call(
+        "db_create", {"entity": "watchlists", "data": watchlist(own)}, client=client
+    )
+    assert created.error_code is None
+    moved = await pipeline.call(
+        "db_update",
+        {
+            "entity": "watchlists",
+            "id": created.structured["id"],
+            "patch": {"competitor_id": foreign},
+        },
+        client=client,
+    )
+    assert moved.error_code == "NOT_FOUND"
+
+
 async def test_large_result_goes_to_handle_with_cursor(services: Services, dash: Dash) -> None:
     pipeline, client = await _pipeline(services, workspace_id=dash.ws_a)
     for i in range(30):

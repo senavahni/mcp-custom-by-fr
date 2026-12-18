@@ -14,7 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mcp_marketing.core.errors import Conflict, Forbidden, NotFound, ValidationFailed
-from mcp_marketing.services.db.entities import EntitySpec
+from mcp_marketing.services.db.entities import EntitySpec, entity
 from mcp_marketing.services.db.query import (
     WorkspaceScope,
     coerce,
@@ -55,6 +55,19 @@ def _integrity(exc: IntegrityError) -> Exception:
     return ValidationFailed("Data melanggar constraint database")
 
 
+async def _check_references(
+    session: AsyncSession, spec: EntitySpec, scope: WorkspaceScope, values: dict[str, Any]
+) -> None:
+    """Rujukan ke baris workspace lain dijawab NOT_FOUND, sama seperti id yang tidak ada."""
+    for field_name, target in spec.references.items():
+        ref = values.get(field_name)
+        if ref is None:
+            continue
+        ref_spec = entity(target)
+        if await get_one(session, ref_spec, scope, ref, [ref_spec.id_field]) is None:
+            raise NotFound(f"{target} {ref} tidak ditemukan", details={"field": field_name})
+
+
 async def create(
     session: AsyncSession,
     spec: EntitySpec,
@@ -67,6 +80,7 @@ async def create(
     values = {**_validate(spec, data), **(defaults or {})}
     if "workspace_id" in spec.fields:
         values["workspace_id"] = scope.workspace_id
+    await _check_references(session, spec, scope, values)
     table = spec.source()
     await set_timeout(session)
     try:
@@ -103,6 +117,7 @@ async def update_row(
         raise NotFound(f"{spec.name} {ident} tidak ditemukan")
     merged = _validate(spec, {**current, **patch})
     values = {k: merged[k] for k in patch}
+    await _check_references(session, spec, scope, values)
     table = spec.source()
     cols = table.c
     conds = [
