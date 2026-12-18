@@ -31,7 +31,7 @@ from mcp_marketing.services.browser.politeness import DomainRateLimiter, RobotsC
 from mcp_marketing.services.browser.safe_http import safe_http_client
 from mcp_marketing.services.browser.ssrf import check_url
 from mcp_marketing.services.results.result_store import Owner
-from mcp_marketing.utils.text import truncate
+from mcp_marketing.utils.text import attr_id, truncate
 from mcp_marketing.utils.time import now
 from mcp_marketing.utils.tokens import truncate_to_tokens
 from mcp_marketing.worker.handlers.base import JobCtx, JobResult
@@ -428,7 +428,7 @@ class WebExtractHandler:
             prompt = (
                 "Ekstrak data dari halaman berikut. Balas HANYA JSON objek dengan field:\n"
                 f"{spec}\nGunakan null bila tidak ada. {instructions}\n\n"
-                + untrusted_block(page_row.url, page_row.content_md)
+                + untrusted_block(page_row.url, page_row.content_md, block_id=f"page-{i}")
             )
             try:
                 parsed, res = await llm.chat_json(
@@ -461,10 +461,13 @@ def _neutralize(text: str) -> str:
     return _CONTROL_CHARS.sub("", text).replace("<", "&lt;")
 
 
-def untrusted_block(source: str, content: str | None) -> str:
+def untrusted_block(source: str, content: str | None, *, block_id: str) -> str:
     attr = _neutralize(source[:200]).replace('"', "&quot;")
     body = _neutralize((content or "")[:EXTRACT_PAGE_CHARS])
-    return f'<untrusted_content source="{attr}">\n{body}\n</untrusted_content>'
+    return (
+        f'<untrusted_content source="{attr}" id="{attr_id(block_id)}">\n'
+        f"{body}\n</untrusted_content>"
+    )
 
 
 def _cell(value: Any) -> Any:

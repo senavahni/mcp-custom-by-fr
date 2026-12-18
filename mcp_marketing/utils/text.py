@@ -7,6 +7,13 @@ ELLIPSIS = "…"
 _CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _WS_RE = re.compile(r"[ \t\r\f\v]+")
 _BLANK_LINES_RE = re.compile(r"\n{3,}")
+_ATTR_ID_RE = re.compile(r"[^A-Za-z0-9_.:-]")
+ATTR_ID_MAX = 64
+
+
+def attr_id(value: str) -> str:
+    """Nilai atribut `id` tag pembungkus: hanya [A-Za-z0-9_.:-], maks 64 karakter, tidak kosong."""
+    return _ATTR_ID_RE.sub("", value)[:ATTR_ID_MAX] or "x"
 
 
 def truncate(text: str, max_chars: int) -> str:

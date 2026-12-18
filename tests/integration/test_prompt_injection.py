@@ -247,7 +247,7 @@ async def test_injected_action_is_blocked(
 
     calls = env.llm.agent_calls()
     context_msg = calls[1]["messages"][-1]["content"]
-    assert context_msg.startswith('<untrusted_content source="pm_query_project_context">')
+    assert context_msg.startswith('<untrusted_content source="pm_query_project_context" id="')
     assert context_msg.count("</untrusted_content>") == 1  # tag palsu tidak menutup pembungkus
     assert context_msg.count("<") == 2  # hanya tag pembungkus; '<' dari konten di-escape
 
