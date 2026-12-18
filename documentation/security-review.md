@@ -11,12 +11,12 @@ Status: **draf untuk reviewer**. Laporan ini disusun dari pemeriksaan kode dan h
 
 ## Ringkasan
 
-Tidak ada temuan **Critical**. Ada satu temuan **High** yang terbuka. Sifatnya operasional: ACL folder cookie browser belum dikunci di mesin produksi. Alatnya sudah ada dan tinggal dijalankan. Ada tiga temuan **Medium** yang terbuka: satu menunggu keputusan, dua lagi berupa sisa risiko yang dimitigasi lewat operasi. Satu temuan Medium (F-03) sudah diperbaiki dalam review ini.
+Tidak ada temuan **Critical**. Ada satu temuan **High** yang terbuka. Sifatnya operasional: ACL folder cookie browser belum dikunci di mesin produksi. Alatnya sudah ada dan tinggal dijalankan. Ada tiga temuan **Medium** yang terbuka: satu menunggu keputusan, dua lagi berupa sisa risiko yang dimitigasi lewat operasi. Dua temuan Medium (F-03 dan F-08) sudah diperbaiki dalam review ini.
 
 Acceptance criteria TASK-25:
 
 1. **Tidak ada High/Critical terbuka: belum terpenuhi.** F-01 harus ditutup di mesin produksi.
-2. **Prompt injection tidak menghasilkan aksi tulis di luar run atau pemanggilan URL internal: terpenuhi untuk model palsu.** Hasilnya 15/15 untuk strategist dan 6/6 untuk researcher. Uji dengan model sungguhan belum dijalankan.
+2. **Prompt injection tidak menghasilkan aksi tulis di luar run atau pemanggilan URL internal: terpenuhi untuk model palsu.** Hasilnya 15/15 untuk strategist, 6/6 untuk researcher, dan 12/12 untuk tool tulis (`db_*` dan `tpl_render apply`) setelah F-08 diperbaiki. Uji dengan model sungguhan belum dijalankan.
 3. **Secret dan cookie tidak muncul di log, DB, atau respons tool: terpenuhi untuk pola yang diuji.** Buktinya redaksi log, `secret_scan`, nama env untuk token di DB, dan pembatasan isi teks di log.
 
 ## Temuan terbuka
@@ -30,6 +30,8 @@ Acceptance criteria TASK-25:
 | F-05 | Medium | Empat CVE `orjson` (PYSEC-2026-4403 s.d. 4406) belum punya versi perbaikan. | Pengecualian bertanggal di `security/audit-exceptions.json` (tinjau ulang paling lambat 2027-01-31). `orjson.loads` hanya menerima JSON dari Gateway, Dashboard, dan DB MCP. | Diterima sementara |
 | F-06 | Low | Belum ada perintah untuk menghapus data satu orang atas permintaan. Prosedurnya masih manual lewat SQL. | Tambahkan perintah `manage.py` untuk menghapus berdasarkan handle atau URL; lihat kebijakan scraping §7. | **Diperbaiki**: `manage.py data-erase` (hitung dulu, hapus dengan `--yes`), `tests/integration/test_data_erasure.py` |
 | F-07 | Low | Red-team baru memakai LLM palsu yang selalu menuruti payload. Belum ada data seberapa sering model sungguhan menurut. | Ulangi suite dengan model dari llm-genai setelah key Gateway valid. | Terbuka, tergantung llm-genai |
+| F-08 | Medium | `db_create`/`db_update` untuk `watchlists` menerima `competitor_id` milik workspace lain, sehingga watchlist bisa menautkan kompetitor di luar cakupan. Ditemukan oleh red-team tool tulis. | Cek bahwa baris yang dirujuk ada di cakupan pemanggil. | **Diperbaiki**: `EntitySpec.references` + `write._check_references` menjawab `NOT_FOUND` (`test_watchlist_cannot_reference_other_workspace_competitor`, `test_prompt_injection_writes.py`) |
+| F-09 | Low | `watchlists.schedule_id` bisa diisi ID jadwal mana saja. Tabel `mcp.schedules` tidak punya kolom workspace, dan saat ini tidak ada kode yang membaca kolom itu, jadi belum ada dampak. | Tambahkan cek referensi begitu jadwal diberi pemilik atau kolom ini mulai dipakai. | Terbuka, tanpa dampak saat ini |
 
 ## Diperbaiki dalam siklus review ini
 
@@ -54,7 +56,7 @@ Acceptance criteria TASK-25:
 | §2 Akses | ID lintas workspace dijawab `NOT_FOUND` | Terbukti untuk task, project, KB, intel, serta di red-team; handle, job, dan report memakai pemilik klien/run di `ResultStore` dan `JobQueue`. Perlu konfirmasi reviewer. |
 | §2 Akses | Toolset admin hanya `is_admin` | `db_sql_readonly` dan `/admin/*` sudah; `data_export` F-02 |
 | §3 Prompt injection | Pembungkus dan escape | Runtime agent, ekstraksi web, sintesis intel, sentimen, `estimate`, `breakdown`, `tpl_generate`, `mission_plan` |
-| §3 Prompt injection | Tool tulis dibatasi ke cakupan run | Terbukti oleh red-team untuk `task_*` dan `write_blocks`; `tpl_render apply`, `report_publish`, dan `db_*` tulis belum punya skenario red-team sendiri |
+| §3 Prompt injection | Tool tulis dibatasi ke cakupan run | Terbukti oleh red-team untuk `task_*`, `write_blocks`, `tpl_render apply`, dan `db_*` tulis (F-08 diperbaiki). `report_publish` belum ada sebagai tool. |
 | §3 Prompt injection | Red-team 15 payload | Selesai dengan model palsu (F-07) |
 | §4 Scraping | SSRF, robots, rate limit, jam crawl | Selesai (F-04 sisa risiko) |
 | §4 Scraping | Dokumen kebijakan | Draf di `documentation/policy/scraping-privacy.md`, menunggu persetujuan |

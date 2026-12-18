@@ -15,15 +15,14 @@ Branch `feature/mcp-independent-release`.
   - Log konten dipotong.
   - `scripts/lock_profiles.py`.
   - `manage.py data-erase`.
-  - Red-team strategist (15 payload) dan researcher (6 payload).
+  - Red-team strategist (15 payload), researcher (6 payload), dan tool tulis `db_*`/`tpl_render apply` (12 payload; bug referensi lintas workspace F-08 diperbaiki).
 - Dokumen: draf kebijakan scraping (`documentation/policy/scraping-privacy.md`) dan draf laporan security review (`documentation/security-review.md`).
 - Performa: `scripts/bench_tools.py` (`documentation/eval/performance.md`).
 
 ## Bisa dikerjakan berikutnya di repo ini
 
-1. Red-team untuk tool tulis yang belum punya skenario: `tpl_render apply`, `report_publish`, dan `db_*` tulis (profil analyst).
-2. Konfirmasi bahwa handle, job, dan report milik klien lain dijawab `NOT_FOUND`, lalu centang butir TASK-25 §2 yang terkait.
-3. Eval token TASK-26 dan red-team dengan model sungguhan, setelah key Gateway valid.
+1. Konfirmasi bahwa handle, job, dan report milik klien lain dijawab `NOT_FOUND`, lalu centang butir TASK-25 §2 yang terkait.
+2. Eval token TASK-26 dan red-team dengan model sungguhan, setelah key Gateway valid.
 
 ## Butuh tindakan atau keputusan
 
