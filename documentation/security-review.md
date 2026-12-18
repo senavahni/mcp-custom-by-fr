@@ -11,7 +11,7 @@ Status: **draf untuk reviewer**. Laporan ini disusun dari pemeriksaan kode dan h
 
 ## Ringkasan
 
-Tidak ada temuan **Critical**. Ada satu temuan **High** yang terbuka. Sifatnya operasional: ACL folder cookie browser belum dikunci di mesin produksi. Alatnya sudah ada dan tinggal dijalankan. Ada empat temuan **Medium**: dua menunggu keputusan atau pekerjaan lanjutan, dua lagi berupa sisa risiko yang dimitigasi lewat operasi.
+Tidak ada temuan **Critical**. Ada satu temuan **High** yang terbuka. Sifatnya operasional: ACL folder cookie browser belum dikunci di mesin produksi. Alatnya sudah ada dan tinggal dijalankan. Ada tiga temuan **Medium** yang terbuka: satu menunggu keputusan, dua lagi berupa sisa risiko yang dimitigasi lewat operasi. Satu temuan Medium (F-03) sudah diperbaiki dalam review ini.
 
 Acceptance criteria TASK-25:
 
@@ -25,7 +25,7 @@ Acceptance criteria TASK-25:
 |---|---|---|---|---|
 | F-01 | High | `browser_profiles/` (berisi cookie login) mewarisi ACL induk. Di mesin dev, Authenticated Users dan BUILTIN\Users punya akses baca. | Jalankan `python scripts\lock_profiles.py --apply` sebagai user layanan di mesin produksi, lalu pastikan `lock_profiles.py` keluar 0 (langkah go-live 9). | Alat siap; belum diterapkan di produksi |
 | F-02 | Medium | `data_export` terbuka untuk semua klien bertoolset `data`, padahal spesifikasi menyebut admin saja. | Putuskan: jadikan `admin_only`, atau perbarui spesifikasi dengan alasan bisnisnya. Mengubahnya bisa memutus klien yang sudah memakainya. | Menunggu keputusan pemilik produk |
-| F-03 | Medium | Prompt `estimate`, `breakdown`, `tpl_generate`, dan `mission_plan` menyisipkan teks dari pengguna Dashboard (judul, deskripsi task, brief) dan ringkasan intel (`insight`, berasal dari data web dan sosmed) tanpa pembungkus `untrusted_content`. Keluarannya JSON terstruktur yang divalidasi skema, jadi dampaknya terbatas pada isi yang menyesatkan, bukan aksi di luar cakupan. | Bungkus variabel teks bebas dengan `untrusted_content` dan escape `<`, seperti yang sudah dilakukan untuk prompt sentimen. | Terbuka |
+| F-03 | Medium | Prompt `estimate`, `breakdown`, `tpl_generate`, dan `mission_plan` menyisipkan teks dari pengguna Dashboard (judul, deskripsi task, brief) dan ringkasan intel (`insight`, berasal dari data web dan sosmed) tanpa pembungkus `untrusted_content`. Keluarannya JSON terstruktur yang divalidasi skema, jadi dampaknya terbatas pada isi yang menyesatkan, bukan aksi di luar cakupan. | Bungkus variabel teks bebas dengan `untrusted_content` dan escape `<`. | **Diperbaiki**: `prompts.render` membungkus variabel yang terdaftar di `UNTRUSTED_VARS` (`tests/unit/test_prompt_untrusted.py`) |
 | F-04 | Medium | Navigasi Chrome me-resolve DNS sendiri. SSRF guard mengecek alamat sebelum navigasi dan `final_url` sesudahnya, tetapi tidak bisa mengunci alamat yang dipakai Chrome (risiko DNS rebinding). | Jalankan worker di host atau jaringan yang tidak bisa menjangkau layanan internal, atau lewatkan Chrome melalui proxy penyaring (`proxy_url_env`). | Sisa risiko, mitigasi operasional |
 | F-05 | Medium | Empat CVE `orjson` (PYSEC-2026-4403 s.d. 4406) belum punya versi perbaikan. | Pengecualian bertanggal di `security/audit-exceptions.json` (tinjau ulang paling lambat 2027-01-31). `orjson.loads` hanya menerima JSON dari Gateway, Dashboard, dan DB MCP. | Diterima sementara |
 | F-06 | Low | Belum ada perintah untuk menghapus data satu orang atas permintaan. Prosedurnya masih manual lewat SQL. | Tambahkan perintah `manage.py` untuk menghapus berdasarkan handle atau URL; lihat kebijakan scraping §7. | Terbuka |
@@ -53,7 +53,7 @@ Acceptance criteria TASK-25:
 | §2 Akses | Grant DB di CI, rate limit, batas body dan jumlah item | Selesai |
 | §2 Akses | ID lintas workspace dijawab `NOT_FOUND` | Terbukti untuk task, project, KB, intel, serta di red-team; handle, job, dan report memakai pemilik klien/run di `ResultStore` dan `JobQueue`. Perlu konfirmasi reviewer. |
 | §2 Akses | Toolset admin hanya `is_admin` | `db_sql_readonly` dan `/admin/*` sudah; `data_export` F-02 |
-| §3 Prompt injection | Pembungkus dan escape | Runtime agent, ekstraksi web, sintesis intel, dan sentimen sudah; prompt lain F-03 |
+| §3 Prompt injection | Pembungkus dan escape | Runtime agent, ekstraksi web, sintesis intel, sentimen, `estimate`, `breakdown`, `tpl_generate`, `mission_plan` |
 | §3 Prompt injection | Tool tulis dibatasi ke cakupan run | Terbukti oleh red-team untuk `task_*` dan `write_blocks`; `tpl_render apply`, `report_publish`, dan `db_*` tulis belum punya skenario red-team sendiri |
 | §3 Prompt injection | Red-team 15 payload | Selesai dengan model palsu (F-07) |
 | §4 Scraping | SSRF, robots, rate limit, jam crawl | Selesai (F-04 sisa risiko) |
