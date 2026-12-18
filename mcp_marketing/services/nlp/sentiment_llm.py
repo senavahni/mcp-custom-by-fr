@@ -39,7 +39,8 @@ def _label(raw: str) -> str:
 
 
 def _clean(text: str) -> str:
-    return " ".join(text.split())[:TEXT_CHARS].replace("|", "/")
+    # '<' di-escape agar teks tidak bisa menutup pembungkus untrusted_content di prompt
+    return " ".join(text.split())[:TEXT_CHARS].replace("|", "/").replace("<", "&lt;")
 
 
 def parse_sentiment_lines(content: str, n: int) -> dict[int, tuple[str, float]]:
