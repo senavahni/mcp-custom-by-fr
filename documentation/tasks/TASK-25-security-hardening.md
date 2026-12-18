@@ -36,7 +36,7 @@ Memastikan MCP tidak menjadi celah: kredensial aman, akses data minimum, input e
 - [x] SSRF guard (TASK-14) diuji ulang, termasuk DNS rebinding (resolve ulang sebelum koneksi).
 - [x] robots.txt default dihormati; override hanya admin & tercatat.
 - [x] Rate limit per domain/profil; jam kerja crawl dapat dibatasi (`CRAWL_ALLOWED_HOURS` opsional).
-- [ ] Dokumen kebijakan: akun khusus organisasi, persetujuan legal/manajemen untuk crawling platform, tidak melewati CAPTCHA/paywall, penghapusan data atas permintaan.
+- [x] Dokumen kebijakan: akun khusus organisasi, persetujuan legal/manajemen untuk crawling platform, tidak melewati CAPTCHA/paywall, penghapusan data atas permintaan.
 
 ### 5. Privasi data
 - [x] Retensi (DATABASE §6) berjalan otomatis; `raw` dihapus 14 hari.
@@ -76,4 +76,5 @@ Memastikan MCP tidak menjadi celah: kredensial aman, akses data minimum, input e
 - Jam crawl: `CRAWL_ALLOWED_HOURS` (mis. `08-12,13-17`, jam lokal `TIMEZONE`) dicek di `launcher_for`, satu-satunya jalan ke Chrome. Di luar jam, job browser dijeda sampai jendela berikutnya tanpa menghabiskan percobaan; panggilan langsung menerima `RATE_LIMITED` dengan `details.reason = CRAWL_HOURS`. Rate limit per domain: `SCRAPE_PER_DOMAIN_RPM`; per profil: lock eksklusif (`test_profile_lock_is_exclusive`). Bukti: `tests/unit/test_crawl_hours.py`, `tests/integration/test_crawl_hours.py`.
 - Log: field `text`, `texts`, `content`, `body`, `caption`, `snippet` dipotong 100 karakter (maks 3 item) di level debug dan diganti ukurannya (`<n chars>`) di level lain (`core/logging._content_processor`, `test_content_keys_clipped_at_debug_and_hidden_above`).
 - ACL `browser_profiles/`: `scripts/lock_profiles.py` (cek, atau `--apply` untuk memutus pewarisan dan memberi akses hanya ke user layanan, SYSTEM, dan Administrators), tes `tests/unit/test_lock_profiles.py`, langkah go-live 9 di `documentation/deployment.md`; `.gitignore` sudah mengecualikan isinya. Di mesin dev per 2026-12-18 folder ini **belum** dikunci (Authenticated Users dan Users masih punya akses lewat pewarisan), jadi checklist dicentang setelah `--apply` dijalankan di mesin produksi.
-- Belum: ACL `browser_profiles/` diterapkan di mesin produksi; `data_export` belum admin-only (menunggu keputusan); dokumen kebijakan scraping; laporan security review.
+- Dokumen: draf kebijakan scraping dan privasi di `documentation/policy/scraping-privacy.md` (menunggu persetujuan manajemen dan legal); draf laporan security review di `documentation/security-review.md` (temuan F-01 s.d. F-07, menunggu tanda tangan reviewer). Prompt sentimen dan aspek kini membungkus posting sebagai `untrusted_content`.
+- Belum: F-01 ACL `browser_profiles/` diterapkan di mesin produksi; F-02 `data_export` admin-only (menunggu keputusan); F-03 pembungkus untuk prompt `estimate`, `breakdown`, `tpl_generate`, `mission_plan`; F-06 perintah hapus data atas permintaan; tanda tangan reviewer dan persetujuan kebijakan.
