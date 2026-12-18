@@ -46,6 +46,9 @@ SECRET_PATTERNS = [
     re.compile(r"sha256=[0-9a-f]{64}"),
     re.compile(r"(?<=[?&]sig=)[0-9a-f]{64}"),
 ]
+# isi teks pihak luar (post sosmed, halaman, blok): hanya di level debug, dipotong (TASK-25 §5)
+CONTENT_KEYS = frozenset({"text", "texts", "content", "body", "caption", "snippet"})
+CONTENT_DEBUG_CHARS = 100
 FILE_PREFIX = "mcp-"
 KEEP_FILES = 14
 
@@ -78,6 +81,31 @@ def redact(value: Any, depth: int = 0) -> Any:
     if isinstance(value, list | tuple):
         return [redact(v, depth + 1) for v in value]
     return value
+
+
+def _clip(value: Any) -> Any:
+    if isinstance(value, str):
+        return value[:CONTENT_DEBUG_CHARS]
+    if isinstance(value, list | tuple):
+        return [_clip(v) for v in value[:3]]
+    return value
+
+
+def _size(value: Any) -> str:
+    if isinstance(value, str):
+        return f"<{len(value)} chars>"
+    if isinstance(value, list | tuple):
+        return f"<{len(value)} items>"
+    return "<omitted>"
+
+
+def _content_processor(_: Any, method: str, event_dict: MutableMapping[str, Any]) -> Any:
+    """Teks konten: dipotong 100 karakter di level debug, diganti ukurannya di level lain."""
+    debug = method == "debug"
+    for key in CONTENT_KEYS & event_dict.keys():
+        value = event_dict[key]
+        event_dict[key] = _clip(value) if debug else _size(value)
+    return event_dict
 
 
 def _redact_processor(_: Any, __: str, event_dict: MutableMapping[str, Any]) -> Any:
@@ -141,6 +169,7 @@ def _shared_processors() -> list[Any]:
         structlog.processors.TimeStamper(fmt="iso", utc=True, key="ts"),
         _context_processor,
         structlog.processors.format_exc_info,
+        _content_processor,
         _redact_processor,
     ]
 

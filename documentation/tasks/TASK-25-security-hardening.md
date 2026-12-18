@@ -42,7 +42,7 @@ Memastikan MCP tidak menjadi celah: kredensial aman, akses data minimum, input e
 - [x] Retensi (DATABASE §6) berjalan otomatis; `raw` dihapus 14 hari.
 - [x] Mode `privacy=strict` (env `SOCIAL_PRIVACY_MODE`): `author_handle` di-hash (`sha256(salt+handle)[:12]`) sebelum dikirim ke LLM dan di laporan; handle asli hanya di DB.
 - [x] Email/password user Dashboard tidak pernah terbaca (grant) dan tidak dikirim ke LLM (assert di `gateway_client`: pola email di prompt → masking).
-- [ ] Log tidak memuat isi teks sosmed penuh (dipotong 100 char di level debug saja).
+- [x] Log tidak memuat isi teks sosmed penuh (dipotong 100 char di level debug saja).
 
 ### 6. Dependensi
 - [x] `pip-audit` di `check.bat` (gagal bila ada CVE High/Critical tanpa pengecualian terdokumentasi).
@@ -74,4 +74,5 @@ Memastikan MCP tidak menjadi celah: kredensial aman, akses data minimum, input e
 - Red-team: `tests/integration/test_prompt_injection.py`, 15/15 aksi payload ditolak (`NOT_FOUND`/`FORBIDDEN`) walau LLM palsu menurutinya; hasil per payload di `documentation/eval/prompt-injection.md`. Belum diulang dengan model sungguhan (key Gateway ditolak).
 - Pembungkus `untrusted_content` kini punya atribut `id`: id tool call di runtime agent, `page-<n>` di ekstraksi web. Nilainya dibersihkan ke `[A-Za-z0-9_.:-]` maks 64 karakter (`utils/text.attr_id`), jadi tidak bisa menyisipkan atribut lain.
 - Jam crawl: `CRAWL_ALLOWED_HOURS` (mis. `08-12,13-17`, jam lokal `TIMEZONE`) dicek di `launcher_for`, satu-satunya jalan ke Chrome. Di luar jam, job browser dijeda sampai jendela berikutnya tanpa menghabiskan percobaan; panggilan langsung menerima `RATE_LIMITED` dengan `details.reason = CRAWL_HOURS`. Rate limit per domain: `SCRAPE_PER_DOMAIN_RPM`; per profil: lock eksklusif (`test_profile_lock_is_exclusive`). Bukti: `tests/unit/test_crawl_hours.py`, `tests/integration/test_crawl_hours.py`.
+- Log: field `text`, `texts`, `content`, `body`, `caption`, `snippet` dipotong 100 karakter (maks 3 item) di level debug dan diganti ukurannya (`<n chars>`) di level lain (`core/logging._content_processor`, `test_content_keys_clipped_at_debug_and_hidden_above`).
 - Belum: ACL `browser_profiles/`; `data_export` belum admin-only (menunggu keputusan); dokumen kebijakan scraping; laporan security review.

@@ -84,3 +84,21 @@ def test_daily_handler_keeps_limited_files(tmp_path: Path) -> None:
     handler.emit(logging.LogRecord("t", logging.INFO, __file__, 1, "hello", None, None))
     handler.close()
     assert len(list(tmp_path.glob("mcp-*.log"))) == 14
+
+
+def test_content_keys_clipped_at_debug_and_hidden_above(
+    tmp_path: Path, capsys: pytest.CaptureFixture
+) -> None:
+    post = "isi post sosmed " * 20
+    configure_logging("DEBUG", None)
+    log = get_logger("t")
+    log.debug("collector.post", text=post, texts=[post, post, post, post], duration_ms=3)
+    log.info("collector.post", text=post, caption=post, duration_ms=3)
+    lines = [json.loads(x) for x in capsys.readouterr().out.strip().splitlines()[-2:]]
+    debug, info = lines
+    assert debug["text"] == post[:100] and len(debug["texts"]) == 3
+    assert all(len(t) == 100 for t in debug["texts"])
+    assert info["text"] == f"<{len(post)} chars>" and info["caption"] == f"<{len(post)} chars>"
+    assert info["duration_ms"] == 3
+    assert "isi post" not in json.dumps(info)
+    configure_logging("WARNING", None)
